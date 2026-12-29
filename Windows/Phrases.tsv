@@ -353,3 +353,6 @@
 451	Language settings could not be saved.	No se pudo guardar el idioma.
 452	Choose a language by its native name, translated name or code. English and Spanish are included. Import other languages from the translation page.	Busca por nombre local, traducido o código. Incluye inglés y español. Importa más idiomas desde la página de traducción.
 453	Choose Xbox Series X|S 1–4 for the Carbon 3D model and XInput controls. Slot numbers do not identify hardware.	Elige Xbox Series X|S 1–4 para el modelo Carbon 3D y los controles XInput. El número no identifica el dispositivo.
+454	Xbox input display	Vista de Xbox
+455	Xbox and XInput controllers use the Series X model. Select a slot when several are active.	Los mandos Xbox y XInput usan el modelo Series X. Elige una entrada si hay varias activas.
+456	Series X preview   /   Select an active XInput slot	Vista Series X   /   Elige una entrada XInput activa

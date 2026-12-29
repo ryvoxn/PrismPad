@@ -1,13 +1,13 @@
 # PrismPad
 
 ## [Windows](Windows)
-[Windows 1.7.0 executable](Windows/PrismPad.exe) for .NET Framework 4.8. Download the raw file and run in a writable folder. Unsigned. Build instructions in Windows/AGENTS.md. The included Dual.mesh is already prepared. Model and artwork redistribution rights have not been verified.
+[Windows 1.7.1 executable](Windows/PrismPad.exe) for .NET Framework 4.8. Download the raw file and run in a writable folder. Unsigned. Build instructions in Windows/AGENTS.md. The included Dual.mesh is already prepared. Model and artwork redistribution rights have not been verified.
 
 Open Stream, select a game and open the overlay. If upgrading, reselect the PrismPad Inputs window in OBS to pick up its distinct window class. Capture the PrismPad Inputs client area in OBS, with cursor and audio disabled. Use a green chroma key for green backgrounds. F10 pauses. All apps can reveal private typing. Use a specific game when possible. OBS scene collections and personal settings are excluded.
 
-### Windows 1.7.0
+### Windows 1.7.1
 
-Select Xbox Series X|S 1–4 in the upper left for a rotatable Carbon Black controller. Each entry reads the corresponding XInput slot. Offline slots still show the model. XInput cannot identify the physical controller by slot alone. Lighting and Customize still target DualSense. The 46-part model was converted from the supplied Carbon-R03 study and is an approximation.
+Xbox and XInput devices automatically use the Carbon Black Series X model. With one active XInput slot the tester follows it. With several, select XInput 1–4 in the upper left. Offline slots still preview the model. XInput cannot identify the physical controller by slot alone. Lighting and Customize still target DualSense. The 46-part model was converted from the supplied Carbon-R03 study and is an approximation.
 
 Select Languages below the controller list. Search native names, codes and translated names from Unicode CLDR. English and Spanish work offline. For the extended list, keep the optional LanguageData directory beside the executable. See its README and licenses. Native names and aliases are limited to the available data.
 

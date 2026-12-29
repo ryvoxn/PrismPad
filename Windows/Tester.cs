@@ -363,8 +363,8 @@ partial class Prism {
   var top=new Panel{Height=92,Dock=DockStyle.Top,BackColor=view.BackColor};
   top.Controls.Add(new PictureBox{Image=brand,Bounds=new Rectangle(10,-23,140,140),SizeMode=PictureBoxSizeMode.Zoom,AccessibleName="PrismPad"});
   source.SetBounds(161,32,190,32);source.DropDownStyle=ComboBoxStyle.DropDownList;
-  source.Items.AddRange(new string[]{(Lang.T(321)),"XInput 1","XInput 2","XInput 3","XInput 4","Xbox Series X|S · 1","Xbox Series X|S · 2","Xbox Series X|S · 3","Xbox Series X|S · 4"});source.DropDownWidth=245;source.SelectedIndex=0;
-  source.SelectedIndexChanged+=delegate{streamSlot=source.SelectedIndex>4?source.SelectedIndex-4:source.SelectedIndex;StopWatching();triggers.Enabled=hair.Enabled=source.SelectedIndex==0;};
+  source.Items.AddRange(new string[]{(Lang.T(321)),"XInput 1 · Series X","XInput 2 · Series X","XInput 3 · Series X","XInput 4 · Series X"});source.DropDownWidth=245;source.SelectedIndex=0;
+  source.SelectedIndexChanged+=delegate{streamSlot=source.SelectedIndex;nextSlotCheck=0;StopWatching();triggers.Enabled=hair.Enabled=source.SelectedIndex==0;};
   top.Controls.Add(source);Lang.Install(top,this);
   full=ActionButton(Lang.T(320),0,25,152,blue,delegate{ToggleFull();});top.Controls.Add(full);
   top.Resize+=delegate{full.Left=top.Width-164;source.Width=Math.Min(202,Math.Max(105,full.Left-175));};
@@ -426,11 +426,23 @@ partial class Prism {
   micWatch=null;micCheck=0;lastMute=null;view.yellow=false;
   if(readerPad!=null)readerPad.Dispose();readerPad=null;watching=null;nextRead=0;view.input=null;
  }
+ long nextSlotCheck;
+ static bool UseCarbon(int index,Target device,bool studio){
+  return !studio&&(index>0||device!=null&&!device.sony&&!device.receiver&&device.xbox);
+ }
+ static int OnlySlot(int mask){return mask==1?1:mask==2?2:mask==4?3:mask==8?4:0;}
  void RefreshStage(){
   if(WindowState==FormWindowState.Minimized && source.SelectedIndex>0)return;
   long now=animation.ElapsedMilliseconds;
   double t=Math.Min(1,(now-startTime)/650.0);view.tilt=tiltFrom+(tiltGoal-tiltFrom)*t*t*(3-2*t);view.rotation=from+(goal-from)*t*t*(3-2*t);
-  view.carbon=source.SelectedIndex>4&&!view.studio;
+  view.carbon=UseCarbon(source.SelectedIndex,selected,view.studio);
+  if(source.SelectedIndex==0){
+   if(selected==null||!selected.xbox||selected.sony||selected.receiver){streamSlot=0;nextSlotCheck=0;}
+   else if(now>=nextSlotCheck){
+    int mask=0;for(int n=0;n<4;n++)if(ReadSlot((uint)n)!=null)mask|=1<<n;
+    streamSlot=OnlySlot(mask);nextSlotCheck=now+750;
+   }
+  }
   view.gameSir=!view.carbon&&selected!=null&&!selected.receiver&&selected.name.StartsWith("GameSir G7 Pro");
   view.empty=selected==null&&source.SelectedIndex==0;
   view.alternate=source.SelectedIndex>0||selected!=null&&!selected.sony;
@@ -449,6 +461,10 @@ partial class Prism {
    view.input=readerPad==null?null:readerPad.buttons;
    view.connection=view.input!=null?(Lang.T(336)):id!=null?(Lang.T(337)):(Lang.T(338));
    if(view.input!=null)RefreshMute(now);else view.yellow=false;
+   if(view.carbon){
+    int slot=streamSlot;view.input=slot==0?null:ReadSlot((uint)(slot-1));
+    view.connection=view.input==null?Lang.T(456):"XInput "+slot+"   /   "+Lang.T(317);
+   }
    if(id!=null&&lights.ContainsKey(id)){
     Light l=lights[id];view.live=l.handle!=null;view.light=view.live?l.last:current;
    }

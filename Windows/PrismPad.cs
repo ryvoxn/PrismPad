@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Drawing;
 using System.Windows.Forms;
@@ -54,6 +54,7 @@ static partial class Controllers {
     bool bt=chain.Contains("BTH");
     string link=virt?(Lang.T(16)):bt?"Bluetooth":chain.Contains(@"USB\VID_")?"USB":(Lang.T(20));
     string name=Property(set,node,12);if(name=="")name=Property(set,node,0);
+    bool xbox=Target.XboxIdentity(name,svc,chain)||code=="3537:10A9";
     string lighting=(Lang.T(21));
     if(code=="054C:0CE6"){name="Sony DualSense";if(!virt)lighting=(Lang.T(24));}
     if(code=="3537:10A8"){name=(Lang.T(25));if(!virt)link=(Lang.T(26));}
@@ -64,7 +65,9 @@ static partial class Controllers {
     if(!Guid.TryParse(key,out container)||container==Guid.Empty||container.ToString()=="00000000-0000-0000-ffff-ffffffffffff")key=id;
     bool sony=game&&!virt&&code=="054C:0CE6"&&id.StartsWith(@"HID\");
     string group=sony?id:key;
-    if(!groups.ContainsKey(group)||game)groups[group]=new Target{id=id,key=key,name=name,receiver=code=="3537:10A8",sony=sony,detail=name+"   |   "+code+Environment.NewLine+link+"   /   "+lighting};
+    Target prior;
+    if(groups.TryGetValue(group,out prior)){xbox|=prior.xbox;prior.xbox=xbox;}
+    if(prior==null||game)groups[group]=new Target{xbox=xbox,id=id,key=key,name=name,receiver=code=="3537:10A8",sony=sony,detail=name+"   |   "+code+Environment.NewLine+link+"   /   "+lighting};
    }
   }finally{SetupDiDestroyDeviceInfoList(set);}
   var rows=new List<Target>(groups.Values);

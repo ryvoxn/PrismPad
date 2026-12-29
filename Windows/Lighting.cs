@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.IO;
 using System.Collections.Generic;
@@ -6,7 +6,12 @@ using System.Drawing;
 using System.Windows.Forms;
 class Target {
  public string id,key,name,detail;
- public bool sony,receiver;
+ public bool sony,receiver,xbox;
+ public static bool XboxIdentity(string name,string svc,string chain){
+  return System.Text.RegularExpressions.Regex.IsMatch(name??"", @"\b(?:X[ -]?BOX|XINPUT)",System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+   ||svc=="XUSB22"||svc=="XUSB21"||svc=="DC1-CONTROLLER"||svc=="XBOXGIP"
+   ||chain.Contains("XBOXGIP")||chain.Contains("&IG_");
+ }
  public bool Stable{get{Guid g;return sony&&Guid.TryParse(key,out g)&&g!=Guid.Empty;}}
  public override string ToString(){return name+"   "+(Stable?key.Trim('{','}').Substring(0,8):id.Substring(Math.Max(0,id.Length-8)));}
  public static Target Choose(List<Target> old,List<Target> next,Target current,bool pinned){
@@ -61,7 +66,7 @@ partial class Prism {
  void Merge(Target[] rows){
   if(testing&&!ranTests){ranTests=true;RunTests();}
   var next=new List<Target>(rows);next.RemoveAll(d=>d.receiver);
-  if(known.Count==next.Count&&known.TrueForAll(d=>next.Exists(n=>n.id==d.id&&n.key==d.key&&n.sony==d.sony))&&picker.TabCount>0)return;
+  if(known.Count==next.Count&&known.TrueForAll(d=>next.Exists(n=>n.id==d.id&&n.key==d.key&&n.sony==d.sony&&n.xbox==d.xbox))&&picker.TabCount>0)return;
   Target chosen=Target.Choose(known,next,selected,pinned);
   foreach(Target d in known)if(!next.Exists(x=>x.id==d.id&&x.key==d.key&&x.sony==d.sony)){
    lights[d.id].Close();lights.Remove(d.id);
