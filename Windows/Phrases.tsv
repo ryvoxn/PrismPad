@@ -124,7 +124,7 @@
 186	1.4.7 3D controller	1.4.7    Mando 3D
 187	Drag the 3D shell to inspect moving sticks, bumpers and triggers from any side. Shapes and colors are illustrative.	Arrastra el mando para ver las palancas, botones superiores y gatillos desde cualquier ángulo. Formas y colores aproximados.
 188	1.4.6 DualSense mute button	1.4.6    Silencio en DualSense
-189	Press the selected wired DualSense mute button to toggle its Windows microphone while the Lighting selection tester is running. Yellow follows Windows mute.	El botón de silencio del DualSense por cable controla su micrófono de Windows al probar la selección de Luces. El amarillo indica silencio.
+189	Press the selected wired DualSense mute button to toggle its Windows microphone while the DualSense tester is running. Yellow follows Windows mute.	El botón de silencio del DualSense por cable controla su micrófono de Windows al probar la selección de Luces. El amarillo indica silencio.
 190	1.4.5 Free rotation	1.4.5    Giro libre
 191	Drag to rotate and tilt. Double-click to reset. Side views show contoured grips and shoulders. The DualSense home button has a new PS emblem.	Arrastra para girar e inclinar. Doble clic para reiniciar. Laterales con relieve y nuevo emblema PS.
 192	1.4.4 Rear shell and shoulders	1.4.4    Parte trasera y botones
@@ -237,7 +237,7 @@
 317	Input only	Solo entrada
 319	Exit · Esc	Salir · Esc
 320	Fullscreen · F11	Pantalla · F11
-321	Lighting selection	Selección de Luces
+321	DualSense	DualSense
 326	Drag to rotate and tilt / Double-click to reset / F11 fullscreen	Arrastra para girar     /     Doble clic para reiniciar     /     F11 pantalla completa
 327	/ Mic unknown	/   Micro desconocido
 328	/ Windows mic muted	/   Micro silenciado
@@ -245,8 +245,8 @@
 330	/ LED write failed	/   Error LED
 331	G7 Pro layout /	Diseño G7 Pro   /
 332	/ Generic layout	/   Diseño genérico
-333	Slot offline / Settings target Lighting selection	Sin conexión   /   Configura en Luces
-334	Live input / Display only / Settings target Lighting selection	Señal en vivo   /   Solo vista   /   Configura en Luces
+333	Slot offline / Settings follow Lighting	Sin conexión   /   Configura en Luces
+334	Live input / Display only / Settings follow Lighting	Señal en vivo   /   Solo vista   /   Configura en Luces
 335	Controller tester	Prueba de mando
 336	USB / Live input	USB   /   En directo
 337	Connect via USB for live input	Conecta por USB para probar
@@ -356,3 +356,5 @@
 454	Xbox input display	Vista de Xbox
 455	Xbox and XInput controllers use the Series X model. Select a slot when several are active.	Los mandos Xbox y XInput usan el modelo Series X. Elige una entrada si hay varias activas.
 456	Series X preview   /   Select an active XInput slot	Vista Series X   /   Elige una entrada XInput activa
+457	Input picker	Selector de entrada
+458	Carbon Smooth model. One Series X entry per active XInput slot. Empty slots stay blank. Choose DualSense for Sony input.	Modelo Carbon Smooth. Una entrada Series X por cada ranura XInput activa. Las demás quedan en blanco. Elige DualSense para Sony.
