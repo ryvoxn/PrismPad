@@ -1,0 +1,54 @@
+<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<style>body{background:#0b1020;color:white;text-align:center;font:14px system-ui;margin:8px}button{background:#232f49;border:none;color:white;padding:9px;border-radius:10px}button.on{background:#43d9fc;color:#071221}canvas{width:min(100%,158vh);display:block;margin:auto}p{margin:4px;color:#aab8d5}</style>
+<button class=on>Auto</button> <button>Keys + mouse</button> <button>Controller</button> <button id=green>Green screen</button>
+<canvas width=1368 height=645></canvas><p>Press a controller button or use a physical keyboard and mouse. Inputs stay in this view.</p>
+<script>
+const c=document.querySelector('canvas'),g=c.getContext('2d'),cyan='#43d9fc',purple='#9d87ff',keys=new Set(),buttons=document.querySelectorAll('button')
+g.scale(3,3);g.textAlign='center';g.textBaseline='middle';g.lineWidth=2;g.font='bold 10px system-ui'
+let mode=0,pad=false,dx=0,dy=0,wheel=0,end=0,mb=0,prev=[],stick=[],nativePad=null,last=0,dirty=true,connected=false
+buttons.forEach((b,i)=>b.onclick=()=>{if(i===3){document.body.style.background=b.classList.toggle('on')?'lime':'#0b1020'}else{buttons[mode].classList.remove('on');mode=i;b.classList.add('on')}b.blur();dirty=true})
+function key(){pad=false;dirty=true}
+const rows=['Esc F1 F2 F3 F4 F5 F6 F7','` 1 2 3 4 5 6 7','Tab Q W E R T Y U','Caps A S D F G H J','Shift Z X C V B N M','Ctrl Win Alt Space'].map(s=>s.split(' '))
+const names={Escape:'Esc',Control:'Ctrl',Meta:'Win',CapsLock:'Caps',' ':'Space'}
+function press(k,v){if(!rows.some(r=>r.includes(k)))return;if(v){keys.add(k);key()}else keys.delete(k);dirty=true}
+onkeydown=onkeyup=e=>{if(!e.repeat)press(names[e.key]||(e.key.length===1?e.key.toUpperCase():e.key),e.type==='keydown')}
+function mouse(x,y,b,w){dx+=x;dy+=y;mb=b;if(w){wheel=Math.sign(w);end=performance.now()+160}if(Math.abs(x)+Math.abs(y)>2||w||b)key();dirty=true}
+onmousemove=onmousedown=onmouseup=e=>mouse(e.movementX||0,e.movementY||0,e.buttons,0)
+onwheel=e=>mouse(0,0,e.buttons||0,e.deltaY)
+onblur=()=>{keys.clear();mb=wheel=dx=dy=0;nativePad=null;dirty=true}
+function box(x,y,w,h,t,a,r=0){g.beginPath();if(r)g.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,7);else g.rect(x,y,w,h);g.strokeStyle='white';g.fillStyle=cyan;if(a)g.fill();else g.stroke();g.fillStyle=a?'black':'white';g.font='bold '+(w<20?12:t.length===1||w>=60?18:13)+'px system-ui';g.fillText(t,x+w/2,y+h/2,w-4)}
+function dot(x,y,a,b,r,color){let k=Math.max(1,Math.hypot(a,b));g.fillStyle=color;g.beginPath();g.arc(x+a*r/k,y+b*r/k,r===32?6:10,0,7);g.fill()}
+function keyboard(){
+ rows.forEach((row,j)=>{let x=6;row.forEach((t,i)=>{let w=j===5?(i===3?151:40):i?30:30+j*5;box(x,9+j*33,w,27,t,keys.has(t));x+=w+5})})
+ g.save();g.translate(386,8)
+ for(let i=0;i<2;i++){g.save();if(i)g.scale(-1,1)
+ let path=new Path2D('M-3 3 C-23 0 -48 2 -50 16 C-52 41 -46 66 -46 88 Q-25 89 -4 76 L-3 66 C-16 65 -15 23 -3 22Z')
+ g.fillStyle=cyan;if(mb&(1<<i))g.fill(path);g.stroke(path);g.stroke(new Path2D('M-46 88 C-46 117 -61 159 -43 181 Q-30 197 0 197'));g.restore()
+ g.fillStyle=mb&(1<<i)?'black':'white';g.font='bold 18px system-ui';g.fillText(i?'R':'L',i?30:-30,45)}
+ box(-8,26,16,36,'M',mb&4||wheel,1);box(-65,56,16,24,'5',mb&16,1);box(-65,84,16,24,'4',mb&8,1)
+ if(wheel){g.fillStyle=cyan;g.font='bold 16px system-ui';g.fillText(wheel<0?'↑':'↓',0,wheel<0?16:72)}
+ box(-40,94,80,88,'',false,1);dot(0,138,dx/32,dy/32,32,cyan);g.restore()
+}
+function controller(b,s,ps){
+ for(let j=0;j<2;j++){let x=15+j*218,l=j?'R':'L',v=b[6+j]||0
+ box(x,38,60,33,l+(ps?'1':'B'),b[4+j]);box(x+65,38,137,33,l+(ps?'2':'T')+' '+Math.round(v*100)+'%',v>.05)
+ box(x+121-j*122,106,78,78,'',b[10+j],1);dot(x+160-j*122,145,s[j*2]||0,s[j*2+1]||0,27,purple)}
+ for(let i=0;i<4;i++){let x=[0,40,0,-40][i],y=[90,129,168,129][i]
+ box(56+x,y,35,35,'↑→↓←'[i],b[[12,15,13,14][i]]);box(366+x,y,35,35,(ps?'△○×□':'YBAX')[i],b[[3,1,0,2][i]],1)}
+}
+function frame(now){
+ let p=nativePad||Array.from((navigator.getGamepads&&navigator.getGamepads())||[]).find(Boolean)
+ let b=p?Array.from(p.buttons,t=>typeof t==='number'?t:t.value):[],s=p?Array.from(p.axes,v=>Math.abs(v)<.18?0:v):[]
+ if(!p&&connected){pad=false;dirty=true}
+ connected=!!p
+ if(b.some((v,i)=>v>.05&&!(prev[i]>.05))||s.some((v,i)=>Math.abs(v)>Math.abs(stick[i]||0)+.08)){pad=true;dirty=true}
+ if(b.some((v,i)=>v!==prev[i])||s.some((v,i)=>v!==stick[i]))dirty=true
+ prev=b;stick=s
+ if(wheel&&now>end){wheel=0;dirty=true}
+ if(dx||dy){let k=Math.pow(.71,(now-last)/16)/Math.max(1,Math.hypot(dx,dy)/32);dx*=k;dy*=k;if(Math.hypot(dx,dy)<1)dx=dy=0;dirty=true}
+ last=now
+ if(dirty){g.clearRect(0,0,456,215);if(mode===2||(!mode&&pad))controller(b,s,/sony|dualsense|playstation|054c/i.test((p&&p.id)||''));else keyboard();dirty=false}
+ requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script>
