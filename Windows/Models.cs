@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Windows.Forms;
 using System.Drawing;
@@ -96,8 +96,8 @@ sealed partial class ModelView {
    default:float d=id==30?-y:id==31?x:id==32?y:-x;return d>=-3&&d<9&&(id%2==0?ax:ay)<(9-d)*.68;
   }
  }
- // PlayStation US DualSense "Choose your style". Display colors are approximations.
- public static readonly string[] Styles={"White","Midnight Black","Cosmic Red","Starlight Blue","Nova Pink","Galactic Purple","Gray Camouflage","Cobalt Blue","Volcanic Red","Sterling Silver","Chroma Indigo","Chroma Pearl","Chroma Teal","Techno Red","Remix Green","Rhythm Blue","Flare Orange","Graphite Gray","Emerald Green"};
+ // PlayStation US DualSense (Lang.T(341)). Display colors are approximations.
+ public static readonly string[] Styles={(Lang.T(342)),(Lang.T(343)),(Lang.T(344)),(Lang.T(345)),(Lang.T(346)),(Lang.T(347)),(Lang.T(348)),(Lang.T(349)),(Lang.T(350)),(Lang.T(351)),(Lang.T(352)),(Lang.T(353)),(Lang.T(354)),(Lang.T(355)),(Lang.T(356)),(Lang.T(357)),(Lang.T(358)),(Lang.T(359)),(Lang.T(360))};
  static readonly int[] colors={0xebeef6,0x303139,0xbd1647,0x36c1f2,0xff3994,0x7444c6,0x797b80,0x2156d5,0xe22c30,0xc7ccd4,0x4b42bf,0xf7e6d8,0x28bda8,0xff263c,0x86fa23,0x1695ff,0xff7022,0x595b65,0x0bae70};
  public static Color Swatch(int i){return Color.FromArgb(colors[i]>>16,(colors[i]>>8)&255,colors[i]&255);}
  static Color Shade(Color c,double f){return Ink((int)(c.R*f),(int)(c.G*f),(int)(c.B*f));}
@@ -156,7 +156,7 @@ sealed partial class ModelView {
  bool NeedsFrame(){
   int key=rotation.GetHashCode()^tilt.GetHashCode()*31;
   key=key*17+(alternate?1:0)+(gameSir?2:0)+(yellow?4:0);
-  key=key*31+light.ToArgb();key=key*31+bumper.ToArgb();
+  key=key*31+(carbon?1:0);key=key*31+light.ToArgb();key=key*31+bumper.ToArgb();
   foreach(var c in paint)key=key*31+c.ToArgb();
   for(int i=1;i<=10;i++)if(i!=7)key=key*31+data[i];
   if(rendered&&key==renderKey)return false;renderKey=key;rendered=true;return true;
@@ -233,15 +233,15 @@ partial class Prism {
  Label accessoryInfo=new Label();
  void AccessoriesFor(Target[] items){
   string s="";
-  foreach(var d in items)if(d.receiver)s+=d.name+"\nUSB receiver   /   Pairing unknown\nLighting unverified\n\n";
-  accessoryInfo.Text=s==""?"No supported USB receivers detected.":s;
+  foreach(var d in items)if(d.receiver)s+=d.name+("\n"+Lang.T(361)+"\n\n");
+  accessoryInfo.Text=s==""?(Lang.T(362)):s;
  }
  void BuildStudio(){
   var nav=new Panel{Dock=DockStyle.Top,Height=50,BackColor=view.BackColor};
   var pages=new Control[]{tabs,designer,accessories,streamPage};var buttons=new Button[4];
   for(int i=0;i<4;i++){
    int j=i;
-   buttons[i]=ActionButton(new[]{"Controller","Customize","Accessories","Stream"}[i],5+i*125,6,120,i==0?blue:Color.FromArgb(42,49,67),delegate{
+   buttons[i]=ActionButton(new[]{(Lang.T(363)),(Lang.T(364)),(Lang.T(365)),(Lang.T(366))}[i],5+i*125,6,120,i==0?blue:Color.FromArgb(42,49,67),delegate{
     for(int k=0;k<4;k++){pages[k].Visible=k==j;buttons[k].BackColor=k==j?blue:Color.FromArgb(42,49,67);}
     view.studio=j==1;if(j==2)ScanDevices();
     from=view.rotation;goal=from+Math.IEEERemainder((j==0&&(tabs.SelectedTab==triggers||tabs.SelectedTab==hair)?Math.PI:0)-from,2*Math.PI);startTime=animation.ElapsedMilliseconds;
@@ -253,18 +253,18 @@ partial class Prism {
   BuildStream();
   settingsPanel.Controls.Add(nav);nav.BringToFront();
   Action<Panel,string,int,int> title=(p,s,y,size)=>p.Controls.Add(new Label{Text=s,Bounds=new Rectangle(22,y,456,39),Font=new Font("Segoe UI",size),ForeColor=Color.White});
-  title(accessories,"Accessories",17,19);
-  title(accessories,"Receiver status",72,12);
+  title(accessories,(Lang.T(365)),17,19);
+  title(accessories,(Lang.T(367)),72,12);
   accessoryInfo.Bounds=new Rectangle(24,116,450,184);accessoryInfo.ForeColor=Color.LightSteelBlue;accessories.Controls.Add(accessoryInfo);
   AccessoriesFor(new Target[0]);
-  title(accessories,"Other lighting",310,12);
-  accessories.Controls.Add(new Label{Bounds=new Rectangle(24,354,452,130),ForeColor=Color.LightSteelBlue,Text="Mouse pads, docks and light bars need a verified control interface. USB power alone does not identify a lighting device."});
-  accessories.Controls.Add(ActionButton("Refresh accessories",24,474,210,blue,delegate{ScanDevices();}));
-  title(designer,"PS5 presets",16,17);
-  title(designer,"Preview only   /   Your physical lights stay unchanged",60,10);
-  var presets=new ComboBox{AccessibleName="PlayStation color presets",DropDownStyle=ComboBoxStyle.DropDownList,DrawMode=DrawMode.OwnerDrawFixed,ItemHeight=26,IntegralHeight=false,DropDownHeight=332,BackColor=Color.FromArgb(36,41,58),ForeColor=Color.White,FlatStyle=FlatStyle.Flat};
+  title(accessories,(Lang.T(368)),310,12);
+  accessories.Controls.Add(new Label{Bounds=new Rectangle(24,354,452,130),ForeColor=Color.LightSteelBlue,Text=(Lang.T(369))});
+  accessories.Controls.Add(ActionButton((Lang.T(370)),24,474,210,blue,delegate{ScanDevices();}));
+  title(designer,(Lang.T(371)),16,17);
+  title(designer,(Lang.T(372)),60,10);
+  var presets=new ComboBox{AccessibleName=(Lang.T(373)),DropDownStyle=ComboBoxStyle.DropDownList,DrawMode=DrawMode.OwnerDrawFixed,ItemHeight=26,IntegralHeight=false,DropDownHeight=332,BackColor=Color.FromArgb(36,41,58),ForeColor=Color.White,FlatStyle=FlatStyle.Flat};
   presets.SetBounds(185,18,288,34);presets.Items.AddRange(ModelView.Styles);
-  string[] names={"Front shell","Rear shell","Trim","Buttons","Sticks","Triggers","Touchpad","PS emblem","Light strip","Bumpers"};
+  string[] names={(Lang.T(374)),(Lang.T(375)),(Lang.T(376)),(Lang.T(377)),(Lang.T(378)),(Lang.T(37)),(Lang.T(379)),(Lang.T(380)),(Lang.T(381)),(Lang.T(382))};
   var defaults=(Color[])view.paint.Clone();var chips=new Button[10];
   Action sync=delegate{for(int i=0;i<10;i++){
    Color c=i==9?view.bumper:i==8?view.studioLight:view.paint[i];chips[i].BackColor=c;chips[i].ForeColor=c.GetBrightness()>.6?Color.Black:Color.White;
@@ -278,22 +278,22 @@ partial class Prism {
     }
    });chips[i].Height=46;designer.Controls.Add(chips[i]);
   }
-  designer.Controls.Add(new Label{Text="Drag the model to inspect the finish",Bounds=new Rectangle(176,276,292,26),ForeColor=Color.LightSteelBlue,TextAlign=ContentAlignment.MiddleRight});
-  var slot=new ComboBox();List(slot,22,333,152,"My design","Dream design","Design 3","Design 4");designer.Controls.Add(slot);
-  var msg=new Label{Bounds=new Rectangle(23,470,440,65),ForeColor=Color.LightSteelBlue,Text="Choose any part above to change its color. Save a design to reload it later."};designer.Controls.Add(msg);
+  designer.Controls.Add(new Label{Text=(Lang.T(383)),Bounds=new Rectangle(176,276,292,26),ForeColor=Color.LightSteelBlue,TextAlign=ContentAlignment.MiddleRight});
+  var slot=new ComboBox();List(slot,22,333,152,(Lang.T(384)),(Lang.T(385)),(Lang.T(386)),(Lang.T(387)));designer.Controls.Add(slot);
+  var msg=new Label{Bounds=new Rectangle(23,470,440,65),ForeColor=Color.LightSteelBlue,Text=(Lang.T(388))};designer.Controls.Add(msg);
   Func<string> file=()=>Path.Combine(Application.StartupPath,"DualSense-Design-"+slot.SelectedIndex+".txt");
   Action<bool> profile=save=>{try{
    if(save){var a=Array.ConvertAll(chips,b=>b.BackColor.ToArgb().ToString());File.WriteAllLines(file(),a);}
    else{var a=File.ReadAllLines(file());if(a.Length!=9&&a.Length!=10)throw new InvalidDataException();
     var colors=Array.ConvertAll(a,x=>Color.FromArgb(int.Parse(x)));presets.SelectedIndex=-1;Array.Copy(colors,view.paint,8);view.studioLight=colors[8];view.bumper=a.Length==10?colors[9]:colors[5];sync();}
-   msg.Text=slot.Text+(save?" saved locally.":" loaded.");
-  }catch{msg.Text=save?"Unable to save this design.":"No readable design in this slot.";}};
-  designer.Controls.Add(ActionButton("Save",188,327,138,blue,delegate{profile(true);}));
-  designer.Controls.Add(ActionButton("Load",336,327,138,blue,delegate{profile(false);}));
-  designer.Controls.Add(ActionButton("Reset colors",22,394,210,Color.FromArgb(47,53,72),delegate{presets.SelectedIndex=0;Array.Copy(defaults,view.paint,8);view.studioLight=Color.DeepSkyBlue;view.bumper=Color.FromArgb(48,51,62);sync();msg.Text="Original colors restored. Saved designs are unchanged.";}));
-  designer.Controls.Add(ActionButton("Turn over",245,394,229,blue,delegate{from=view.rotation;goal=from+Math.PI;startTime=animation.ElapsedMilliseconds;}));
+   msg.Text=slot.Text+(save?(" "+Lang.T(390)):(" "+Lang.T(391)));
+  }catch{msg.Text=save?(Lang.T(392)):(Lang.T(393));}};
+  designer.Controls.Add(ActionButton((Lang.T(97)),188,327,138,blue,delegate{profile(true);}));
+  designer.Controls.Add(ActionButton((Lang.T(98)),336,327,138,blue,delegate{profile(false);}));
+  designer.Controls.Add(ActionButton((Lang.T(394)),22,394,210,Color.FromArgb(47,53,72),delegate{presets.SelectedIndex=0;Array.Copy(defaults,view.paint,8);view.studioLight=Color.DeepSkyBlue;view.bumper=Color.FromArgb(48,51,62);sync();msg.Text=(Lang.T(395));}));
+  designer.Controls.Add(ActionButton((Lang.T(396)),245,394,229,blue,delegate{from=view.rotation;goal=from+Math.PI;startTime=animation.ElapsedMilliseconds;}));
   presets.DrawItem+=(sender,e)=>{
-   e.DrawBackground();if(e.Index<0){TextRenderer.DrawText(e.Graphics,"Custom design",e.Font,e.Bounds,e.ForeColor);return;}
+   e.DrawBackground();if(e.Index<0){TextRenderer.DrawText(e.Graphics,(Lang.T(397)),e.Font,e.Bounds,e.ForeColor);return;}
    using(var brush=new SolidBrush(ModelView.Swatch(e.Index)))e.Graphics.FillEllipse(brush,e.Bounds.Left+8,e.Bounds.Top+4,17,17);
    TextRenderer.DrawText(e.Graphics,ModelView.Styles[e.Index],e.Font,new Point(e.Bounds.Left+33,e.Bounds.Top+3),e.ForeColor);
    e.DrawFocusRectangle();
@@ -301,10 +301,10 @@ partial class Prism {
   presets.SelectionChangeCommitted+=delegate{
    int i=presets.SelectedIndex;if(i<0)return;
    view.Finish(i);sync();
-   msg.Text=ModelView.Styles[i]+(i>=16?"   /   Glossy preview of the translucent Prism finish.":i>=10&&i<=12?"   /   Rotate to see the color shift.":"   /   Preview applied. Your saved designs are unchanged.");
+   msg.Text=ModelView.Styles[i]+(i>=16?("   "+Lang.T(398)):i>=10&&i<=12?("   "+Lang.T(399)):("   "+Lang.T(400)));
   };
   designer.Controls.Add(presets);presets.BringToFront();presets.SelectedIndex=10;
-  msg.Text="Choose a PlayStation color preset above, or edit each part. Save a copy in any design slot.";
+  msg.Text=(Lang.T(401));
   view.Indigo();sync();
  }
 }

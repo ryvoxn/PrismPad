@@ -1,4 +1,4 @@
-using System.Drawing.Imaging;
+﻿using System.Drawing.Imaging;
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -11,7 +11,7 @@ sealed partial class ModelView : Control {
  public byte[] input;
  public bool live,alternate,yellow;
  public Color light;
- public string device="Choose a controller";
+ public string device=(Lang.T(306));
  public string connection="";
  public bool gameSir,empty;public double rotation,tilt=.19;
  double co,si;
@@ -275,15 +275,15 @@ sealed partial class ModelView : Control {
  void DrawModel(){
   double pitch=tilt-.13;ct=Math.Cos(pitch);st=Math.Sin(pitch);
   if(NeedsFrame()){
-  if(alternate)PaintMap(false);int style=alternate?(gameSir?2:1):0;if(alternate&&cachedBack!=style){PaintMap(true);cachedBack=style;}
+  if(alternate&&!carbon)PaintMap(false);int style=alternate?(gameSir?2:1):0;if(alternate&&!carbon&&cachedBack!=style){PaintMap(true);cachedBack=style;}
   Array.Clear(depth,0,depth.Length);Array.Clear(pixels,0,pixels.Length);
-  if(alternate){Shell3();Hardware(-1);Hardware(1);}else DualMesh();
+  if(carbon)CarbonMesh();else if(alternate){Shell3();Hardware(-1);Hardware(1);}else DualMesh();
   var bits=frame.LockBits(new Rectangle(0,0,W,H),ImageLockMode.WriteOnly,PixelFormat.Format32bppArgb);
   Marshal.Copy(pixels,0,bits.Scan0,W*H);frame.UnlockBits(bits);}
   float zoom=(float)(1-.12*Math.Abs(si)-.77*Math.Abs(si*st)-.22*Math.Abs(st));
   var state=g.Save();if(!alternate){zoom*=.92f;g.TranslateTransform(0,-12);}g.ScaleTransform(zoom,zoom);
   g.DrawImage(frame,-420,-260,840,520);
-  if(alternate&&Math.Abs(co)>.65)for(int s=-1;s<=1;s+=2){
+  if(alternate&&!carbon&&Math.Abs(co)>.65)for(int s=-1;s<=1;s+=2){
    bool front=co>0;
    double v=data[s<0?5:6]/255.0;
    V m=front?Vertex(s*205,-156+(Hit(9,s<0?1:2)?6:0),47,1):Vertex(s*204,-125+v*12,-87+v*17,1);
@@ -313,9 +313,9 @@ sealed partial class ModelView : Control {
    if(v>0)Line(mint,9,new PointF(x-103,252),new PointF(x-103+206*v/255f,252));
    LabelAt(input==null?"":string.Format("X  {0,4}    Y  {1,4}",data[offset]-128,data[offset+1]-128),x,285,16,edge,false);
   }
-  LabelAt(live?"LIGHT BAR":alternate?"XINPUT":"PREVIEW",0,226,15,edge,true);
+  LabelAt(live?(Lang.T(315)):alternate?"XINPUT":(Lang.T(316)),0,226,15,edge,true);
   Line(light,12,new PointF(-55,253),new PointF(55,253));
-  LabelAt(alternate?"Input only":ColorTranslator.ToHtml(light),0,285,16,paper,true);
+  LabelAt(alternate?(Lang.T(317)):ColorTranslator.ToHtml(light),0,285,16,paper,true);
  }
 }
 partial class Prism {
@@ -347,7 +347,7 @@ partial class Prism {
    Rectangle screen=Screen.FromControl(this).Bounds;
    WindowState=FormWindowState.Normal;FormBorderStyle=FormBorderStyle.None;Bounds=screen;
   }else{FormBorderStyle=FormBorderStyle.Sizable;Bounds=normalBounds;WindowState=previousState;}
-  fullScreen=!fullScreen;full.Text=fullScreen?"Exit  •  Esc":"Fullscreen  •  F11";
+  fullScreen=!fullScreen;full.Text=fullScreen?Lang.T(319):Lang.T(320);
  }
  void SetupStage(Bitmap brand){
   SuspendLayout();
@@ -363,12 +363,12 @@ partial class Prism {
   var top=new Panel{Height=92,Dock=DockStyle.Top,BackColor=view.BackColor};
   top.Controls.Add(new PictureBox{Image=brand,Bounds=new Rectangle(10,-23,140,140),SizeMode=PictureBoxSizeMode.Zoom,AccessibleName="PrismPad"});
   source.SetBounds(161,32,190,32);source.DropDownStyle=ComboBoxStyle.DropDownList;
-  source.Items.AddRange(new string[]{"Lighting selection","XInput 1","XInput 2","XInput 3","XInput 4"});source.SelectedIndex=0;
-  source.SelectedIndexChanged+=delegate{streamSlot=source.SelectedIndex;StopWatching();triggers.Enabled=hair.Enabled=source.SelectedIndex==0;};
-  top.Controls.Add(source);
-  full=ActionButton("Fullscreen  •  F11",0,25,152,blue,delegate{ToggleFull();});top.Controls.Add(full);
+  source.Items.AddRange(new string[]{(Lang.T(321)),"XInput 1","XInput 2","XInput 3","XInput 4","Xbox Series X|S · 1","Xbox Series X|S · 2","Xbox Series X|S · 3","Xbox Series X|S · 4"});source.DropDownWidth=245;source.SelectedIndex=0;
+  source.SelectedIndexChanged+=delegate{streamSlot=source.SelectedIndex>4?source.SelectedIndex-4:source.SelectedIndex;StopWatching();triggers.Enabled=hair.Enabled=source.SelectedIndex==0;};
+  top.Controls.Add(source);Lang.Install(top,this);
+  full=ActionButton(Lang.T(320),0,25,152,blue,delegate{ToggleFull();});top.Controls.Add(full);
   top.Resize+=delegate{full.Left=top.Width-164;source.Width=Math.Min(202,Math.Max(105,full.Left-175));};
-  var foot=new Label{Text="Drag to rotate and tilt     /     Double-click to reset     /     F11 fullscreen",Height=48,Dock=DockStyle.Bottom,TextAlign=ContentAlignment.MiddleCenter,ForeColor=Color.LightSteelBlue};
+  var foot=new Label{Text=(Lang.T(326)),Height=48,Dock=DockStyle.Bottom,TextAlign=ContentAlignment.MiddleCenter,ForeColor=Color.LightSteelBlue};
   view.Dock=DockStyle.Fill;stage.Controls.Add(view);stage.Controls.Add(top);stage.Controls.Add(foot);
   Controls.Add(stage);Controls.Add(settingsPanel);stage.BringToFront();ResumeLayout(true);BuildStudio();
   bool dragging=false;Point origin=Point.Empty;double yaw=0,pitch=0;
@@ -418,8 +418,8 @@ partial class Prism {
    }
   }
   view.yellow=lastMute==true;
-  view.connection+=lastMute==null?"   /   Mic unknown":view.yellow?"   /   Windows mic muted":"   /   Windows mic on";
-  if(lampFailed)view.connection+="   /   LED write failed";
+  view.connection+=lastMute==null?("   "+Lang.T(327)):view.yellow?("   "+Lang.T(328)):("   "+Lang.T(329));
+  if(lampFailed)view.connection+=("   "+Lang.T(330));
  }
  void StopWatching(){
   if(micWatch!=null)micWatch.Dispose();
@@ -430,13 +430,14 @@ partial class Prism {
   if(WindowState==FormWindowState.Minimized && source.SelectedIndex>0)return;
   long now=animation.ElapsedMilliseconds;
   double t=Math.Min(1,(now-startTime)/650.0);view.tilt=tiltFrom+(tiltGoal-tiltFrom)*t*t*(3-2*t);view.rotation=from+(goal-from)*t*t*(3-2*t);
-  view.gameSir=selected!=null&&!selected.receiver&&selected.name.StartsWith("GameSir G7 Pro");
+  view.carbon=source.SelectedIndex>4&&!view.studio;
+  view.gameSir=!view.carbon&&selected!=null&&!selected.receiver&&selected.name.StartsWith("GameSir G7 Pro");
   view.empty=selected==null&&source.SelectedIndex==0;
   view.alternate=source.SelectedIndex>0||selected!=null&&!selected.sony;
   view.live=false;view.light=Color.FromArgb(61,73,97);
   if(source.SelectedIndex>0){
-   view.input=ReadSlot((uint)(source.SelectedIndex-1));view.device=view.gameSir?"G7 Pro layout   /   "+source.Text:source.Text+"   /   Generic layout";
-   view.connection=view.input==null?"Slot offline   /   Settings target Lighting selection":"Live input   /   Display only   /   Settings target Lighting selection";
+   view.input=ReadSlot((uint)(streamSlot-1));view.device=view.carbon?source.Text:view.gameSir?(Lang.T(331)+"   ")+source.Text:source.Text+("   "+Lang.T(332));
+   view.connection=view.input==null?(Lang.T(333)):(Lang.T(334));
   }else{
    string id=selected!=null&&selected.sony?selected.id:null;
    if(id!=watching||readerPad!=null&&readerPad.lost)StopWatching();
@@ -444,9 +445,9 @@ partial class Prism {
     watching=id;nextRead=now+2400;readerPad=Pad.Find(true,id);
     if(readerPad!=null){readerPad.track=true;readerPad.Listen();}
    }
-   view.device=selected==null?"Controller tester":selected.name;
+   view.device=selected==null?(Lang.T(335)):selected.name;
    view.input=readerPad==null?null:readerPad.buttons;
-   view.connection=view.input!=null?"USB   /   Live input":id!=null?"Connect via USB for live input":"Connect a controller";
+   view.connection=view.input!=null?(Lang.T(336)):id!=null?(Lang.T(337)):(Lang.T(338));
    if(view.input!=null)RefreshMute(now);else view.yellow=false;
    if(id!=null&&lights.ContainsKey(id)){
     Light l=lights[id];view.live=l.handle!=null;view.light=view.live?l.last:current;
@@ -454,8 +455,8 @@ partial class Prism {
   }
   if(view.studio){
     if(view.alternate)view.input=null;
-    view.empty=false;view.alternate=false;view.device="DualSense";view.connection="Design preview";view.live=false;view.light=view.studioLight;
-   }else if(view.empty){view.device="Connect a controller";view.connection="";}
+    view.empty=false;view.alternate=false;view.device="DualSense";view.connection=(Lang.T(339));view.live=false;view.light=view.studioLight;
+   }else if(view.empty){view.device=(Lang.T(338));view.connection="";}
    if(WindowState!=FormWindowState.Minimized)view.Invalidate();
  }
 }

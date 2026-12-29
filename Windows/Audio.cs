@@ -42,7 +42,7 @@ interface IStreamAudio {
 interface IRenderAudio {void GetBuffer(uint frames,out IntPtr data);void ReleaseBuffer(uint frames,uint flags);}
 class Endpoint : IDisposable {
  IDevice device;ILevel volume;
- public string info="Unavailable";public int level;public bool muted,primary;
+ public string info=(Lang.T(242));public int level;public bool muted,primary;
  public bool Ready{get{return volume!=null;}}
  public Endpoint(string id,int flow){
   if(id==null)return;
@@ -50,11 +50,11 @@ class Endpoint : IDisposable {
   try{
    list=(IDevices)new AudioEnumerator();list.GetDevice(id,out device);
    uint state;device.GetState(out state);
-   if(state!=1){info=state==2?"Disabled in Windows":state==8?"Unplugged":"Offline";return;}
+   if(state!=1){info=state==2?(Lang.T(243)):state==8?(Lang.T(244)):(Lang.T(245));return;}
    try{list.GetDefaultAudioEndpoint(flow,1,out normal);string key;normal.GetId(out key);primary=string.Equals(key,id,StringComparison.OrdinalIgnoreCase);}catch(COMException){}
    Guid g=typeof(ILevel).GUID;object obj;device.Activate(ref g,23,IntPtr.Zero,out obj);
    volume=(ILevel)obj;Read();
-  }catch(COMException e){Dispose();info="Unavailable "+e.ErrorCode.ToString("X");}
+  }catch(COMException e){Dispose();info=(Lang.T(242)+" ")+e.ErrorCode.ToString("X");}
   finally{Free(normal);Free(list);}
  }
  static void Free(object o){if(o!=null)Marshal.ReleaseComObject(o);}
@@ -62,10 +62,10 @@ class Endpoint : IDisposable {
  public void Read(){
   float value;volume.GetScalar(out value);volume.GetMute(out muted);
   level=(int)Math.Round(100*value);
-  info=level+"%"+(muted?"  Muted":"  On")+(primary?"  /  Default":"  /  App-selectable");
+  info=level+"%"+(muted?("  "+Lang.T(246)):("  "+Lang.T(247)))+(primary?("  "+Lang.T(248)):("  "+Lang.T(249)));
  }
- public string FormatInfo(){ Guid g=typeof(IStreamAudio).GUID;object o;device.Activate(ref g,23,IntPtr.Zero,out o);IntPtr f=IntPtr.Zero;try{((IStreamAudio)o).GetMixFormat(out f);return "Mix channels "+Marshal.ReadInt16(f,2)+" at "+Marshal.ReadInt32(f,4)+" Hz";}finally{if(f!=IntPtr.Zero)Marshal.FreeCoTaskMem(f);Free(o);} }
- public string Right(){uint n;volume.Channels(out n);float v;if(n<2)return "Shared volume control";volume.GetChannel(1,out v);return "Right "+Math.Round(100*v)+"%"; }
+ public string FormatInfo(){ Guid g=typeof(IStreamAudio).GUID;object o;device.Activate(ref g,23,IntPtr.Zero,out o);IntPtr f=IntPtr.Zero;try{((IStreamAudio)o).GetMixFormat(out f);return (Lang.T(250)+" ")+Marshal.ReadInt16(f,2)+(" "+Lang.T(251)+" ")+Marshal.ReadInt32(f,4)+" Hz";}finally{if(f!=IntPtr.Zero)Marshal.FreeCoTaskMem(f);Free(o);} }
+ public string Right(){uint n;volume.Channels(out n);float v;if(n<2)return (Lang.T(253));volume.GetChannel(1,out v);return (Lang.T(254)+" ")+Math.Round(100*v)+"%"; }
  public void Set(int value){volume.SetScalar(value/100f,IntPtr.Zero);Read();}
  public void Toggle(){Read();volume.SetMute(!muted,IntPtr.Zero);Read();}
  // Faded 880 Hz test on the right channel routed to the speaker. Never use default-device fallback.
@@ -113,10 +113,10 @@ partial class Prism {
   foreach(Target d in Controllers.Scan())if(d.sony){
    string[] ids=Controllers.AudioIds(d);
    using(Pad p=Pad.Find(true,d.id)){
-    if(p==null){lines.Add("No USB");continue;}
+    if(p==null){lines.Add((Lang.T(256)));continue;}
     p.Listen();for(int i=0;i<40&&p.jack<0;i++)System.Threading.Thread.Sleep(15);
-    lines.Add("USB jack flags "+p.jack);
-    for(int j=0;j<2;j++)using(Endpoint e=new Endpoint(ids[j],j))lines.Add((j==0?"Output ":"Mic ")+(ids[j]==null?"No ID":e.info+(j==0&&e.Ready?" "+e.Right()+" "+e.FormatInfo():"")));
+    lines.Add((Lang.T(257)+" ")+p.jack);
+    for(int j=0;j<2;j++)using(Endpoint e=new Endpoint(ids[j],j))lines.Add((j==0?(Lang.T(258)+" "):(Lang.T(259)+" "))+(ids[j]==null?(Lang.T(260)):e.info+(j==0&&e.Ready?" "+e.Right()+" "+e.FormatInfo():"")));
    }
   }
   File.WriteAllLines(Path.Combine(Application.StartupPath,"audio-check.txt"),lines);return 0;
@@ -145,57 +145,57 @@ partial class Prism {
  }
  void BuildAudio(){
   sound.BackColor=BackColor;tabs.TabPages.Add(sound);
-  deviceTitle=AudioText("DualSense USB audio",9,15,33);
+  deviceTitle=AudioText((Lang.T(263)),9,15,33);
   jackLabel=AudioText("",45,10,32);
   for(int i=0;i<2;i++){
    int j=i,y=79+i*86;
    summaries[j]=AudioText("",y,11,31);
-   var bar=new TrackBar{Maximum=100,TickFrequency=10,LargeChange=5,AccessibleName=j==0?"Controller output":"Controller microphone"};
+   var bar=new TrackBar{Maximum=100,TickFrequency=10,LargeChange=5,AccessibleName=j==0?(Lang.T(264)):(Lang.T(265))};
    bar.SetBounds(17,y+36,323,48);sliders[j]=bar;sound.Controls.Add(bar);
    bar.Scroll+=delegate{ChangeAudio(j,false);};
-   toggles[j]=AudioButton("Mute",348,y+33,119,delegate{ChangeAudio(j,true);});
+   toggles[j]=AudioButton((Lang.T(266)),348,y+33,119,delegate{ChangeAudio(j,true);});
   }
-  AudioText("Built-in speaker level",257,10,26).Width=220;
-  var testTitle=AudioText("Test tone only",257,10,26);testTitle.Left=253;testTitle.Width=215;
+  AudioText((Lang.T(267)),257,10,26).Width=220;
+  var testTitle=AudioText((Lang.T(268)),257,10,26);testTitle.Left=253;testTitle.Width=215;
   gainBox.SetBounds(23,284,220,30);toneBox.SetBounds(253,284,214,30);
   gainBox.DropDownStyle=toneBox.DropDownStyle=ComboBoxStyle.DropDownList;
-  gainBox.Items.AddRange(new string[]{"61  Low","73","85  Previous","90  Standard","95  High","100  Maximum"});
-  toneBox.Items.AddRange(new string[]{"Soft","Standard","Clear"});
+  gainBox.Items.AddRange(new string[]{(Lang.T(269)),"73",(Lang.T(270)),(Lang.T(271)),(Lang.T(272)),(Lang.T(273))});
+  toneBox.Items.AddRange(new string[]{(Lang.T(274)),(Lang.T(275)),(Lang.T(276))});
   gainBox.SelectedIndex=3;toneBox.SelectedIndex=1;
   sound.Controls.Add(gainBox);sound.Controls.Add(toneBox);
   gainBox.SelectedIndexChanged+=delegate{
    if(!routed||!ValidAudio()||gainBox.SelectedIndex<0)return;
    if(audioPad.jack!=0){ResetRoute();return;}
-   if(audioPad.RouteSpeaker(true,levels[gainBox.SelectedIndex]))notice.Text="Speaker setting sent. Windows volume unchanged.";
-   else{ResetRoute();notice.Text="Level failed. Reconnect the controller.";}
+   if(audioPad.RouteSpeaker(true,levels[gainBox.SelectedIndex]))notice.Text=(Lang.T(277));
+   else{ResetRoute();notice.Text=(Lang.T(278));}
   };
-  route=AudioButton("Use built-in speaker",23,328,220,delegate{
+  route=AudioButton((Lang.T(279)),23,328,220,delegate{
    if(!ValidAudio())return;
    if(routed){ResetRoute();return;}
-   if(audioPad.jack!=0){notice.Text="Unplug the headset first.";return;}
+   if(audioPad.jack!=0){notice.Text=(Lang.T(280));return;}
    routed=audioPad.RouteSpeaker(true,levels[gainBox.SelectedIndex]);
-   notice.Text=routed?"Speaker route sent. Start with a soft or standard tone.":"Route failed. Reconnect USB.";
+   notice.Text=routed?(Lang.T(281)):(Lang.T(282));
    UpdateAudio();
   });
-  testSound=AudioButton("Test sound",253,328,214,delegate{
+  testSound=AudioButton((Lang.T(283)),253,328,214,delegate{
    if(!ValidAudio()||!routed||audioPad.jack!=0||ends[0]==null||!ends[0].Ready)return;
    try{
     ends[0].Read();
-    if(ends[0].muted||ends[0].level==0){notice.Text="Unmute the output and raise its level first.";return;}
-    ends[0].Tone(toneBox.SelectedIndex);notice.Text=toneBox.Text+" tone sent to the right channel. Speaker setting "+levels[gainBox.SelectedIndex]+".";
-   }catch{notice.Text="Playback failed. Check the USB audio endpoint.";}
+    if(ends[0].muted||ends[0].level==0){notice.Text=(Lang.T(284));return;}
+    ends[0].Tone(toneBox.SelectedIndex);notice.Text=toneBox.Text+(" "+Lang.T(285)+" ")+levels[gainBox.SelectedIndex]+".";
+   }catch{notice.Text=(Lang.T(286));}
   });
   notice=AudioText("",376,10,45);notice.ForeColor=Color.Aquamarine;
-  AudioText("Select the DualSense in Lighting. In your game or app, choose Speakers (DualSense Wireless Controller) for playback. Game support varies.",427,10,68);
-  AudioText("The headset shares Windows levels. Inserting a headset, switching controllers or closing PrismPad releases speaker routing.",498,10,72);
+  AudioText((Lang.T(287)),427,10,68);
+  AudioText((Lang.T(288)),498,10,72);
   soundClock.Tick+=delegate{UpdateAudio();};
   tabs.SelectedIndexChanged+=delegate{if(tabs.SelectedTab==sound){audioTicks=0;UpdateAudio();soundClock.Start();}};
  }
  bool ValidAudio(){return selected!=null&&selected.Stable&&selected.id==audioId&&audioPad!=null&&!audioPad.lost;}
  void ResetRoute(){
   if(!routed)return;
-  if(audioPad!=null&&audioPad.RouteSpeaker(false)){routed=false;notice.Text="Returned to headset routing.";}
-  else notice.Text="Could not reset routing. Reconnect the controller.";
+  if(audioPad!=null&&audioPad.RouteSpeaker(false)){routed=false;notice.Text=(Lang.T(289));}
+  else notice.Text=(Lang.T(290));
  }
  void CloseSound(){
   ResetRoute();routed=false;
@@ -206,8 +206,8 @@ partial class Prism {
  void ChangeAudio(int index,bool mute){
   Endpoint e=ends[index];
   if(!ValidAudio()||e==null||!e.Ready)return;
-  try{if(mute)e.Toggle();else e.Set(sliders[index].Value);notice.Text=index==0?"Controller output updated.":"Controller microphone updated.";}
-  catch{notice.Text="Level change failed. Check the USB connection.";}
+  try{if(mute)e.Toggle();else e.Set(sliders[index].Value);notice.Text=index==0?(Lang.T(291)):(Lang.T(292));}
+  catch{notice.Text=(Lang.T(293));}
   UpdateAudio();
  }
  void UpdateAudio(){
@@ -217,7 +217,7 @@ partial class Prism {
   if(audioTicks++%9==0){
    if(audioPad==null&&selected!=null&&selected.Stable&&selected.detail.Contains("USB")){
     audioPad=Pad.Find(true,selected.id);
-    if(audioPad!=null){audioId=selected.id;audioPad.Listen();notice.Text="Use built-in speaker to route the right channel to the controller. PC defaults stay unchanged.";}
+    if(audioPad!=null){audioId=selected.id;audioPad.Listen();notice.Text=(Lang.T(294));}
    }
    if(ValidAudio()){
     string[] ids=Controllers.AudioIds(selected);
@@ -226,18 +226,18 @@ partial class Prism {
   }
   bool ready=ValidAudio();
   int jack=ready?audioPad.jack:-1;
-  deviceTitle.Text=ready?"USB audio   /   "+selected.ToString():"DualSense USB audio";
-  jackLabel.Text=!ready?"Select a connected USB DualSense in Lighting.":jack<0?"Reading headset jack...":jack>0?"Jack in use / headset routing. Built-in speaker unavailable.":routed?"Jack empty / built-in speaker route requested":"Jack empty / current hardware route unknown";
-  if(!ready)notice.Text="USB only. Bluetooth audio is unavailable.";
+  deviceTitle.Text=ready?(Lang.T(295)+"   ")+selected.ToString():(Lang.T(263));
+  jackLabel.Text=!ready?(Lang.T(296)):jack<0?(Lang.T(297)):jack>0?(Lang.T(298)):routed?(Lang.T(299)):(Lang.T(300));
+  if(!ready)notice.Text=(Lang.T(301));
   for(int i=0;i<2;i++){
    Endpoint e=ends[i];bool ok=ready&&e!=null&&e.Ready;
    if(ok)try{e.Read();if(!sliders[i].Capture)sliders[i].Value=e.level;}catch{ok=false;}
    sliders[i].Enabled=toggles[i].Enabled=ok;
    if(!ok)sliders[i].Value=0;
-   toggles[i].Text=ok&&e.muted?"Unmute":"Mute";
-   summaries[i].Text=(i==0?"Windows out":"Windows mic")+"    "+(ok?e.info:ready&&e!=null&&!e.Ready?e.info:"Unavailable");
+   toggles[i].Text=ok&&e.muted?(Lang.T(302)):(Lang.T(266));
+   summaries[i].Text=(i==0?(Lang.T(303)):(Lang.T(304)))+"    "+(ok?e.info:ready&&e!=null&&!e.Ready?e.info:(Lang.T(242)));
   }
-  route.Text=routed?"Restore jack route":"Use built-in speaker";
+  route.Text=routed?(Lang.T(305)):(Lang.T(279));
   gainBox.Enabled=toneBox.Enabled=ready&&jack==0&&sliders[0].Enabled;
   route.Enabled=ready&&(routed||(jack==0&&sliders[0].Enabled));
   testSound.Enabled=ready&&jack==0&&routed&&sliders[0].Enabled;

@@ -1,0 +1,355 @@
+13	ID unknown	ID desconocido
+16	Virtual or software bus	Bus virtual o de software
+20	Unknown connection	Conexión desconocida
+21	Lighting unverified	Luz sin verificar
+24	RGB light bar	Barra RGB
+25	GameSir G7 Pro receiver	Receptor GameSir G7 Pro
+26	USB receiver / pairing unknown	Receptor USB / vínculo desconocido
+28	USB / link type uncertain	USB / enlace incierto
+37	Triggers	Gatillos
+38	Hair trigger test	Prueba rápida
+39	USB preview only. No output is sent to games.	Solo vista USB. No se envían datos a los juegos.
+40	Enable live test	Activar prueba
+41	Press at (1-255)	Umbral (1-255)
+42	Release margin (0-10)	Margen (0-10)
+43	1 is the smallest measurable pull. Raise it if idle input flickers.	1 es el mínimo. Súbelo si la señal fluctúa en reposo.
+44	A margin of 2 at press 5 holds until input falls below 3.	Con margen 2 y umbral 5, se suelta por debajo de 3.
+45	Zero always releases. Resistance is set on the Triggers tab.	Cero siempre suelta. Ajusta la resistencia en Gatillos.
+46	Reconnect USB	Reconectar USB
+47	Test off	Prueba inactiva
+48	Waiting for USB	Esperando USB
+49	Raw	Valor
+50	/ 255 Simulated	/ 255      Simulado
+51	Devices	Dispositivos
+52	USB receiver	Receptor USB
+54	Light bar	Barra de luz
+55	No devices detected	Sin dispositivos
+56	Connected Devices	Dispositivos conectados
+57	Refresh	Actualizar
+58	A USB receiver can appear even when its controller is off.	El receptor USB puede aparecer con el mando apagado.
+59	Select a device in Lighting to see its controls.	Elige un dispositivo en Luces para ver sus controles.
+60	Scan failed. Refresh to retry.	Error de búsqueda. Pulsa Actualizar.
+61	No controllers detected.	No se detectaron mandos.
+62	device	dispositivo
+63	devices	dispositivos
+64	/ Updated	/    Actualizado
+66	Lighting	Luces
+67	Adaptive triggers	Gatillos adaptativos
+68	Resistance changes feel only. Games still receive normal travel.	La resistencia solo cambia el tacto. El recorrido no cambia.
+69	No input	Sin señal
+70	Start zone (0-9)	Zona inicial (0-9)
+71	Force (0 = off)	Fuerza (0 = no)
+72	Preview %	Vista %
+73	Lower zones start earlier. Preview % only controls the meter.	Una zona baja actúa antes. El % solo afecta al medidor.
+74	Apply resistance	Aplicar resistencia
+75	Restore both / Off	Restaurar / Apagar
+76	USB required	Requiere USB
+77	Reset failed. Reconnect and press Restore.	Error al restaurar. Reconecta y pulsa Restaurar.
+78	Connect via USB and press Reconnect USB.	Conecta por USB y pulsa Reconectar USB.
+79	USB connected. Choose force 1-4 and apply.	USB conectado. Elige fuerza de 1 a 4 y aplica.
+80	Applied L2 force	Aplicado    Fuerza L2
+81	R2 force	Fuerza R2
+82	Both effects off	Ambos efectos apagados
+83	Write failed. Reconnect and press Restore.	Error de envío. Reconecta y pulsa Restaurar.
+84	USB input lost. Reconnect and press Restore.	Sin señal USB. Reconecta y pulsa Restaurar.
+85	Preview active	Vista activa
+86	Below threshold	Bajo el umbral
+88	Checking controllers...	Buscando mandos...
+89	Solid	Fijo
+90	Rainbow	Arcoíris
+91	Breathe	Pulso
+92	Pick color	Elegir color
+93	Profile 1	Perfil 1
+94	Profile 2	Perfil 2
+95	Profile 3	Perfil 3
+96	Profile 4	Perfil 4
+97	Save	Guardar
+98	Load	Cargar
+99	Apply live	Aplicar
+100	Stop output	Detener
+101	Paused / Last color may stay on	En pausa   /   Puede quedar el último color
+102	Brightness	Brillo
+103	Cycle time	Duración
+104	seconds	segundos
+120	Auto follow	Automático
+121	Restore saved lighting on connection	Restaurar luz guardada al conectar
+123	Restore enabled / save a profile	Restauración activa / guarda un perfil
+124	Automatic restore off	Restauración automática desactivada
+125	Could not save restore preference	No se pudo guardar la preferencia
+127	No controllers	Sin mandos
+128	No controller detected	No se detectó ningún mando
+129	No verified lighting control	Sin control de luz verificado
+130	Session only / no stable ID	Solo esta sesión / sin ID estable
+131	DualSense RGB / Live output	DualSense RGB / En directo
+132	DualSense RGB / Preview only	DualSense RGB / Vista previa
+133	slot	posición
+134	Saved for this controller / Restore on	Guardado para este mando / Restaurar sí
+135	Saved for this controller / Restore off	Guardado para este mando / Restaurar no
+136	Loaded for this controller	Cargado para este mando
+137	Save failed	No se pudo guardar
+138	Empty or invalid profile	Perfil vacío o no válido
+139	Unavailable / check connection	No disponible / revisa la conexión
+140	Write failed / reconnect and apply	Error de envío / reconecta y aplica
+155	Overlay source	Fuente del visor
+156	Refresh and reopening keep the input source. All apps can be remembered by choice. Select a game or Live test to forget it.	Se conserva la fuente al actualizar o volver a abrir. Puedes recordar Todas las apps. Elige un juego o Prueba para olvidarlo.
+157	1.6.9 OBS capture	1.6.9    Captura en OBS
+158	The input overlay uses a distinct window class to prevent capture of the settings window.	Una clase de ventana independiente evita capturar los ajustes.
+159	1.6.8 Stream readability	1.6.8    Legibilidad en directo
+160	Larger letters and numbers for OBS. Compact labels keep longer key names inside their borders.	Letras y números más grandes en OBS. Las etiquetas largas caben en sus teclas.
+161	1.6.7 Scroll direction	1.6.7    Sentido de la rueda
+162	Scrolling up flashes an arrow above the wheel. Scrolling down flashes one below it.	Una flecha sobre la rueda indica el giro hacia arriba y otra debajo indica el giro hacia abajo.
+163	1.6.6 Mouse layout	1.6.6    Diseño del ratón
+164	Viper V3 Pro-style outline with upper click panels, a central wheel and two left thumb buttons.	Silueta tipo Viper V3 Pro con botones superiores, rueda central y dos botones laterales izquierdos.
+165	1.6.5 Movement indicators	1.6.5    Indicadores de movimiento
+166	Mouse and stick dots stay centered at rest and remain inside their outlines during diagonal movement.	Los puntos del ratón y de las palancas se centran en reposo y permanecen dentro del borde en diagonal.
+167	1.6.4 Second monitor	1.6.4    Segundo monitor
+168	Change keyboard sources live. Choose a game or opt into All apps. Idle buttons show their labels before you press them.	Cambia la fuente del teclado en directo. Elige un juego o Todas las apps. Los botones muestran su nombre en reposo.
+169	1.6.3 Live keyboard test	1.6.3    Prueba de teclado
+170	Focus PrismPad Inputs to test the keyboard through 7 and the mouse. Quick taps stay visible briefly. Choose a game for in-game use.	Activa PrismPad Inputs para probar el teclado hasta el 7 y el ratón. Las pulsaciones breves siguen visibles un instante. Para jugar, elige el juego.
+171	1.6.2 Stream outlines	1.6.2    Bordes del visor
+172	Idle buttons keep a white outline and transparent center. Pressed buttons fill with cyan.	Los botones en reposo tienen borde blanco y fondo transparente. Al pulsarlos se iluminan en cian.
+173	1.6.1 Auto-switch overlay	1.6.1    Cambio automático
+174	One fixed-size OBS source follows gameplay input. The overlay runs independently of the 3D view and skips unchanged frames. Inactive controls disappear. Choose native transparency or OBS green screen.	Una sola fuente de OBS sigue el dispositivo activo. Funciona aparte de la vista 3D y omite fotogramas idénticos. Los controles inactivos desaparecen. Usa transparencia o fondo verde.
+175	1.6.0 Stream overlay	1.6.0    Visor para directos
+176	Open PrismPad Inputs for OBS. Show a controller, selected gameplay keys and mouse, or both. Keyboard and mouse require the chosen game window to have focus.	Abre PrismPad Inputs en OBS para mostrar el mando, las teclas y el ratón o ambos. El juego elegido debe estar activo para el teclado y el ratón.
+177	Corrected the XInput A and B indicators.	Se corrigieron los indicadores A y B de XInput.
+178	1.5.3 PlayStation color presets	1.5.3    Colores de PlayStation
+179	Customize includes 19 standard DualSense finishes. Colors and patterns are approximations. Prism models show a glossy exterior.	Personalizar incluye 19 acabados aproximados de DualSense. Los modelos Prism tienen brillo.
+180	1.5.2 Chroma Indigo	1.5.2    Índigo Chroma
+181	The DualSense preview shifts between blue and purple as it turns. Reapply Chroma Indigo in Customize or choose Reset colors for white.	La vista cambia de azul a morado al girar. Vuelve a aplicar Índigo Chroma o restablece los colores para usar blanco.
+182	1.5.1 Individual controls	1.5.1    Controles individuales
+183	Bumpers and triggers move independently and have separate color choices. D-pad arrows and face symbols follow each button surface.	Los botones superiores y los gatillos se mueven y colorean por separado. Las flechas y símbolos siguen cada botón.
+184	1.5.0 Design studio	1.5.0    Estudio de diseño
+185	Customize nine DualSense colors on the imported 3D model. Save four local designs. Accessories lists USB receivers separately.	Cambia nueve colores del modelo 3D importado. Guarda cuatro diseños locales. Accesorios muestra los receptores USB por separado.
+186	1.4.7 3D controller	1.4.7    Mando 3D
+187	Drag the 3D shell to inspect moving sticks, bumpers and triggers from any side. Shapes and colors are illustrative.	Arrastra el mando para ver las palancas, botones superiores y gatillos desde cualquier ángulo. Formas y colores aproximados.
+188	1.4.6 DualSense mute button	1.4.6    Silencio en DualSense
+189	Press the selected wired DualSense mute button to toggle its Windows microphone while the Lighting selection tester is running. Yellow follows Windows mute.	El botón de silencio del DualSense por cable controla su micrófono de Windows al probar la selección de Luces. El amarillo indica silencio.
+190	1.4.5 Free rotation	1.4.5    Giro libre
+191	Drag to rotate and tilt. Double-click to reset. Side views show contoured grips and shoulders. The DualSense home button has a new PS emblem.	Arrastra para girar e inclinar. Doble clic para reiniciar. Laterales con relieve y nuevo emblema PS.
+192	1.4.4 Rear shell and shoulders	1.4.4    Parte trasera y botones
+193	DualSense now has textured rear grips and recessed shoulders. Rounded triggers pivot with travel and bumpers depress on press.	Agarres traseros con textura y botones encajados. Los gatillos pivotan y los botones superiores se hunden.
+194	1.4.3 Controller models	1.4.3    Modelos de mando
+195	DualSense and G7 Pro use distinct layouts. Choose an XInput slot manually for Xbox-style input. Shell colors are illustrative.	DualSense y G7 Pro tienen diseños distintos. Elige una entrada XInput para la vista tipo Xbox. Colores aproximados.
+196	1.4.2 USB microphone light	1.4.2    Luz del micrófono USB
+197	The selected USB DualSense lamp and tester follow Windows microphone mute. Use Audio to mute or unmute. The tester no longer latches a preview.	La luz y el visor de DualSense USB reflejan el silencio de Windows. Usa Audio para cambiarlo. La vista ya no queda fija.
+198	1.4.1 Microphone indicator	1.4.1    Indicador del micrófono
+199	Yellow stays on while the Windows controller mic is muted. A button-only preview toggles on each press and does not change audio.	El amarillo indica que el micrófono está silenciado en Windows. La simulación por botón no modifica el audio.
+200	1.4.0 Live controller tester	1.4.0    Prueba del mando
+201	The DualSense view shows shaped directional buttons and a slim mute key that highlights on press.	La vista DualSense muestra botones de dirección y una tecla de silencio que se ilumina al pulsarla.
+202	Press F11 for fullscreen. Sticks, buttons and triggers respond to USB DualSense input or a selected XInput slot.	F11 activa la pantalla completa. Los controles responden por USB o mediante la entrada XInput elegida.
+203	Switch to Triggers for a rotating rear view. The light strip shows the requested color or a preview.	Gatillos gira el mando para mostrar la parte trasera. La barra indica el color solicitado o una vista previa.
+204	1.3.0 Connected Devices	1.3.0    Dispositivos conectados
+205	See each device, its connection and lighting support together in a single card.	Cada ficha incluye dispositivo, conexión y compatibilidad de iluminación.
+206	USB receivers are labeled separately from controllers.	Los receptores USB se muestran aparte de los mandos.
+207	1.2.0 Speaker levels	1.2.0    Volumen del altavoz
+208	Adjust built-in speaker level separately from Windows volume. Start at 90 and increase gradually up to 100.	Ajusta el altavoz interno aparte de Windows. Empieza en 90 y sube gradualmente hasta 100.
+209	Choose a soft, standard or clear test tone. The longer tone plays through the right channel routed to the speaker.	Elige un tono suave, normal o claro. El tono largo usa el canal derecho del altavoz.
+210	1.1.0 DualSense USB audio	1.1.0    Audio USB de DualSense
+211	Adjust output and microphone levels or mute each separately.	Ajusta o silencia por separado la salida y el micrófono.
+212	Route audio to the built-in speaker and play a quiet test tone. Plugging in a headset releases the speaker route.	Envía un tono suave al altavoz interno. Conectar auriculares desactiva esta ruta.
+213	1.0.0 About & release notes	1.0.0    Información y novedades
+214	See the current version, device support and release history here.	Consulta la versión, los dispositivos compatibles y las novedades.
+215	Opening About no longer starts a USB trigger connection.	Abrir Información ya no inicia la conexión USB de los gatillos.
+216	Earlier builds / Branding	Antes    /    Identidad
+217	Added the PrismPad logo and controller icon. Simplified the window title to PrismPad.	Se añadió el logotipo y el icono del mando. El título muestra solo PrismPad.
+218	Earlier builds / Device profiles	Antes    /    Perfiles
+219	Added separate lighting tabs, Auto follow and optional restore for each saved controller.	Pestañas de luz por mando, selección automática y restauración opcional.
+220	Fixed physical USB devices appearing as virtual controllers.	Se corrigió la identificación de dispositivos USB físicos como virtuales.
+221	Earlier builds / Controller tools	Antes    /    Herramientas
+222	Added the live controller list, USB trigger meters and a hair trigger simulator.	Lista de mandos en vivo, medidores USB y simulador de gatillo rápido.
+223	Added independent L2 and R2 resistance with a reset button.	Resistencia independiente en L2 y R2 con restauración.
+224	First build / Light bar	Inicio    /    Barra de luz
+225	Added custom colors, Rainbow and Breathe. Fixed solid color rounding at reduced brightness.	Colores propios, arcoíris y pulso. Se corrigió el redondeo del color fijo con poco brillo.
+226	About	Información
+228	Customize your DualSense light bar, adjust USB audio and test controller triggers on Windows.	Personaliza la luz de DualSense, ajusta el audio USB y prueba los gatillos en Windows.
+229	Device support	Compatibilidad
+230	DualSense USB / Solid, Rainbow and Breathe lighting. Save four profiles per recognized controller.	DualSense USB   /   Luz fija, arcoíris y pulso. Cuatro perfiles por mando reconocido.
+231	Triggers / USB only. Resistance changes feel. The hair trigger test only simulates input and never remaps games.	Gatillos   /   Solo USB. La resistencia cambia el tacto. La prueba simula la entrada sin modificar los juegos.
+232	Audio / USB only. Select the controller output in your app. Headsets share controller volume settings.	Audio   /   Solo USB. Elige la salida del mando en la app. Los auriculares comparten el volumen del mando.
+233	Bluetooth / DualSense lighting is untested. Wireless presets may be separate.	Bluetooth   /   Luz de DualSense sin probar. Puede usar perfiles distintos.
+234	GameSir G7 Pro / Try an XInput slot for the display. No LED control. XInput slots do not select a settings target.	GameSir G7 Pro   /   Prueba XInput para visualizarlo. Sin control LED. XInput no elige el mando que se configura.
+235	Release history	Historial de versiones
+236	NEW -	NUEVO -
+242	Unavailable	No disponible
+243	Disabled in Windows	Desactivado en Windows
+244	Unplugged	Desconectado
+245	Offline	Sin conexión
+246	Muted	Silenciado
+247	On	Activo
+248	/ Default	/  Por defecto
+249	/ App-selectable	/  Elegible en app
+250	Mix channels	Canales
+251	at	a
+253	Shared volume control	Volumen compartido
+254	Right	Derecho
+256	No USB	Sin USB
+257	USB jack flags	Indicadores USB
+258	Output	Salida
+259	Mic	Micro
+260	No ID	Sin ID
+263	DualSense USB audio	Audio USB DualSense
+264	Controller output	Salida del mando
+265	Controller microphone	Micrófono del mando
+266	Mute	Silenciar
+267	Built-in speaker level	Volumen del altavoz
+268	Test tone only	Solo tono de prueba
+269	61 Low	61  Bajo
+270	85 Previous	85  Anterior
+271	90 Standard	90  Normal
+272	95 High	95  Alto
+273	100 Maximum	100  Máximo
+274	Soft	Suave
+275	Standard	Normal
+276	Clear	Claro
+277	Speaker setting sent. Windows volume unchanged.	Nivel enviado. Volumen de Windows sin cambios.
+278	Level failed. Reconnect the controller.	Error de nivel. Reconecta el mando.
+279	Use built-in speaker	Usar altavoz interno
+280	Unplug the headset first.	Desconecta los auriculares primero.
+281	Speaker route sent. Start with a soft or standard tone.	Ruta enviada. Prueba con tono suave o normal.
+282	Route failed. Reconnect USB.	Error de ruta. Reconecta el USB.
+283	Test sound	Probar sonido
+284	Unmute the output and raise its level first.	Activa la salida y sube el volumen primero.
+285	tone sent to the right channel. Speaker setting	enviado por el canal derecho. Nivel
+286	Playback failed. Check the USB audio endpoint.	Error al reproducir. Revisa el audio USB.
+287	Select the DualSense in Lighting. In your game or app, choose Speakers (DualSense Wireless Controller) for playback. Game support varies.	Elige DualSense en Luces y Altavoces (DualSense Wireless Controller) en el juego o la app. La compatibilidad varía.
+288	The headset shares Windows levels. Inserting a headset, switching controllers or closing PrismPad releases speaker routing.	Los auriculares comparten el volumen de Windows. Conectarlos, cambiar de mando o cerrar la app libera la ruta del altavoz.
+289	Returned to headset routing.	Se volvió a los auriculares.
+290	Could not reset routing. Reconnect the controller.	No se pudo restaurar. Reconecta el mando.
+291	Controller output updated.	Salida actualizada.
+292	Controller microphone updated.	Micrófono actualizado.
+293	Level change failed. Check the USB connection.	Error de nivel. Revisa el USB.
+294	Use built-in speaker to route the right channel to the controller. PC defaults stay unchanged.	Usa el altavoz interno para el canal derecho. No cambia los valores de Windows.
+295	USB audio /	Audio USB   /
+296	Select a connected USB DualSense in Lighting.	Elige un DualSense USB en Luces.
+297	Reading headset jack...	Revisando auriculares...
+298	Jack in use / headset routing. Built-in speaker unavailable.	Auriculares conectados. Altavoz no disponible.
+299	Jack empty / built-in speaker route requested	Sin auriculares / altavoz solicitado
+300	Jack empty / current hardware route unknown	Sin auriculares / ruta desconocida
+301	USB only. Bluetooth audio is unavailable.	Solo USB. Sin audio Bluetooth.
+302	Unmute	Activar
+303	Windows out	Salida Windows
+304	Windows mic	Micro Windows
+305	Restore jack route	Volver a auriculares
+306	Choose a controller	Elige un mando
+315	LIGHT BAR	BARRA DE LUZ
+316	PREVIEW	VISTA PREVIA
+317	Input only	Solo entrada
+319	Exit · Esc	Salir · Esc
+320	Fullscreen · F11	Pantalla · F11
+321	Lighting selection	Selección de Luces
+326	Drag to rotate and tilt / Double-click to reset / F11 fullscreen	Arrastra para girar     /     Doble clic para reiniciar     /     F11 pantalla completa
+327	/ Mic unknown	/   Micro desconocido
+328	/ Windows mic muted	/   Micro silenciado
+329	/ Windows mic on	/   Micro activo
+330	/ LED write failed	/   Error LED
+331	G7 Pro layout /	Diseño G7 Pro   /
+332	/ Generic layout	/   Diseño genérico
+333	Slot offline / Settings target Lighting selection	Sin conexión   /   Configura en Luces
+334	Live input / Display only / Settings target Lighting selection	Señal en vivo   /   Solo vista   /   Configura en Luces
+335	Controller tester	Prueba de mando
+336	USB / Live input	USB   /   En directo
+337	Connect via USB for live input	Conecta por USB para probar
+338	Connect a controller	Conecta un mando
+339	Design preview	Vista del diseño
+341	Choose your style	Elige tu estilo
+342	White	Blanco
+343	Midnight Black	Negro medianoche
+344	Cosmic Red	Rojo cósmico
+345	Starlight Blue	Azul estelar
+346	Nova Pink	Rosa nova
+347	Galactic Purple	Morado galáctico
+348	Gray Camouflage	Camuflaje gris
+349	Cobalt Blue	Azul cobalto
+350	Volcanic Red	Rojo volcánico
+351	Sterling Silver	Plata de ley
+352	Chroma Indigo	Índigo Chroma
+353	Chroma Pearl	Perla Chroma
+354	Chroma Teal	Verde azulado Chroma
+355	Techno Red	Rojo techno
+356	Remix Green	Verde remix
+357	Rhythm Blue	Azul ritmo
+358	Flare Orange	Naranja intenso
+359	Graphite Gray	Gris grafito
+360	Emerald Green	Verde esmeralda
+361	USB receiver / Pairing unknown Lighting unverified	Receptor USB / vínculo desconocido · Luz sin verificar
+362	No supported USB receivers detected.	No hay receptores USB compatibles.
+363	Controller	Mando
+364	Customize	Personalizar
+365	Accessories	Accesorios
+366	Stream	Directo
+367	Receiver status	Estado del receptor
+368	Other lighting	Otras luces
+369	Mouse pads, docks and light bars need a verified control interface. USB power alone does not identify a lighting device.	Alfombrillas, bases y barras de luz requieren una interfaz verificada. La alimentación USB no basta.
+370	Refresh accessories	Actualizar accesorios
+371	PS5 presets	Colores PS5
+372	Preview only / Your physical lights stay unchanged	Vista previa   /   No cambia las luces físicas
+373	PlayStation color presets	Colores de PlayStation
+374	Front shell	Frontal
+375	Rear shell	Trasera
+376	Trim	Moldura
+377	Buttons	Botones
+378	Sticks	Palancas
+379	Touchpad	Panel táctil
+380	PS emblem	Emblema PS
+381	Light strip	Tira de luz
+382	Bumpers	Superiores
+383	Drag the model to inspect the finish	Arrastra el modelo para ver el acabado
+384	My design	Mi diseño
+385	Dream design	Diseño ideal
+386	Design 3	Diseño 3
+387	Design 4	Diseño 4
+388	Choose any part above to change its color. Save a design to reload it later.	Elige una pieza para cambiar su color. Guarda el diseño para volver a cargarlo.
+390	saved locally.	guardado.
+391	loaded.	cargado.
+392	Unable to save this design.	No se pudo guardar el diseño.
+393	No readable design in this slot.	No hay diseño válido aquí.
+394	Reset colors	Restablecer
+395	Original colors restored. Saved designs are unchanged.	Colores originales. Tus diseños no cambian.
+396	Turn over	Dar la vuelta
+397	Custom design	Diseño propio
+398	/ Glossy preview of the translucent Prism finish.	/   Vista brillante del acabado Prism.
+399	/ Rotate to see the color shift.	/   Gira para ver el cambio de color.
+400	/ Preview applied. Your saved designs are unchanged.	/   Vista aplicada. Tus diseños no cambian.
+401	Choose a PlayStation color preset above, or edit each part. Save a copy in any design slot.	Elige un color de PlayStation o edita cada pieza. Guarda una copia en cualquier posición.
+402	Stream overlay	Visor de directo
+403	Capture PrismPad Inputs in OBS. If transparency is lost, enable green screen and add a green Chroma Key filter.	Captura PrismPad Inputs en OBS. Si se pierde la transparencia, activa el fondo verde y el filtro de croma verde.
+404	Auto switch / Keyboard + mouse or controller	Automático   /   Teclado y ratón o mando
+405	Keyboard + mouse only	Solo teclado y ratón
+406	Controller only	Solo mando
+407	Keyboard and mouse source	Fuente de teclado y ratón
+410	Live test - focus PrismPad Inputs	Prueba - activa PrismPad Inputs
+411	All apps - second monitor	Todas las apps - segunda pantalla
+412	OBS green screen (off = transparent window)	Fondo verde OBS (sin marcar = transparente)
+413	Choose a game on either monitor. All apps shows keys even in chat and password fields. F10 pauses. Choose Live test or a game to clear remembered All apps access.	Elige un juego. Todas las apps muestra teclas incluso en chats y contraseñas. F10 pausa. Elige Prueba o un juego para olvidar el permiso.
+414	Off / No input history is saved.	Inactivo   /   Sin historial de entradas.
+415	All apps active. F10 pauses. Switch to Live test before private typing.	Todas las apps. F10 pausa. Usa Prueba para escribir en privado.
+416	Live test requires overlay focus. Pick a game above to play on another screen.	Activa el visor para probar. Elige un juego para usar otra pantalla.
+417	Focus the selected game on either monitor. F10 pauses.	Activa el juego en cualquier pantalla. F10 pausa.
+418	Show keys across both monitors	Mostrar teclas en ambas pantallas
+419	The overlay can show keys in every app, including passwords and chats. F10 pauses it. No input history is saved. Remember restores All apps whenever you open the overlay. Select Live test or a game to forget it.	Se mostrarán las teclas en cualquier app, incluso contraseñas y chats. F10 pausa. No se guarda historial. Recordar activa este modo al abrir el visor. Elige Prueba o un juego para olvidarlo.
+420	Cancel	Cancelar
+421	Enable and remember	Activar y recordar
+422	This session only	Solo esta sesión
+423	Could not save. All apps is enabled only for this session.	No se pudo guardar. Solo para esta sesión.
+424	Could not remove the saved choice. Check the source next time you start PrismPad.	No se pudo borrar la opción. Revisa la fuente al iniciar.
+425	Open overlay	Abrir visor
+426	Closing overlay. Click Open again to apply changes.	Cerrando. Vuelve a abrir para aplicar los cambios.
+427	Overlay closed.	Visor cerrado.
+428	Controller only.	Solo mando.
+429	Stop overlay	Cerrar visor
+439	Languages	Idiomas
+440	Search by name or code	Buscar por nombre o código
+441	Apply and restart	Aplicar y reiniciar
+442	Import	Importar
+443	Translate	Traducir
+444	Installed	Instalado
+445	Needs translation	Falta traducción
+446	Save changes first. Restarting closes the overlay and stops live output. Continue?	Guarda los cambios antes. Reiniciar cierra el visor y detiene la salida. ¿Continuar?
+447	Language search	Búsqueda de idiomas
+448	Search in multiple languages. Choose an installed pack or create a translation for this PC.	Busca en varios idiomas. Elige un paquete instalado o crea una traducción local.
+449	Open a local page of fixed interface phrases? Use your browser’s Translate command, choose the target language, save the result and import it here. Browser translation may send these phrases to its provider.	¿Abrir una página local con frases de la interfaz? Usa Traducir en el navegador, elige el idioma, guarda el resultado e impórtalo aquí. El navegador puede enviar las frases al proveedor.
+450	Invalid or incomplete language pack.	Paquete no válido o incompleto.
+451	Language settings could not be saved.	No se pudo guardar el idioma.
+452	Choose a language by its native name, translated name or code. English and Spanish are included. Import other languages from the translation page.	Busca por nombre local, traducido o código. Incluye inglés y español. Importa más idiomas desde la página de traducción.
+453	Choose Xbox Series X|S 1–4 for the Carbon 3D model and XInput controls. Slot numbers do not identify hardware.	Elige Xbox Series X|S 1–4 para el modelo Carbon 3D y los controles XInput. El número no identifica el dispositivo.

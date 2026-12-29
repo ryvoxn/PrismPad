@@ -48,14 +48,14 @@ partial class Prism {
   editor.SetBounds(0,0,482,510);
   foreach(Control c in new List<Control>(Controls.Cast<Control>()))if(c!=status){c.Top-=94;editor.Controls.Add(c);}
   picker.SetBounds(5,44,486,518);picker.Multiline=false;Controls.Add(picker);
-  follow.Text="Auto follow";follow.Checked=true;follow.SetBounds(355,7,133,30);Controls.Add(follow);
+  follow.Text=(Lang.T(120));follow.Checked=true;follow.SetBounds(355,7,133,30);Controls.Add(follow);
   follow.CheckedChanged+=delegate{pinned=!follow.Checked;};
   picker.SelectedIndexChanged+=delegate{if(!updating&&picker.SelectedTab!=null){follow.Checked=false;SelectLight(picker.SelectedTab.Tag as Target);}};
-  restore.Text="Restore saved lighting on connection";restore.SetBounds(30,416,440,36);editor.Controls.Add(restore);
+  restore.Text=(Lang.T(121));restore.SetBounds(30,416,440,36);editor.Controls.Add(restore);
   restore.CheckedChanged+=delegate{
    if(updating||selected==null||!selected.Stable)return;
-   try{File.WriteAllText(FileFor(selected,"enabled"),restore.Checked?"1":"0");status.Text=restore.Checked?"Restore enabled / save a profile":"Automatic restore off";}
-   catch{status.Text="Could not save restore preference";updating=true;restore.Checked=!restore.Checked;updating=false;}
+   try{File.WriteAllText(FileFor(selected,"enabled"),restore.Checked?"1":"0");status.Text=restore.Checked?(Lang.T(123)):(Lang.T(124));}
+   catch{status.Text=(Lang.T(125));updating=true;restore.Checked=!restore.Checked;updating=false;}
   };
  }
  void Merge(Target[] rows){
@@ -84,7 +84,7 @@ partial class Prism {
    TabPage page=new TabPage(d.ToString()){Tag=d,BackColor=BackColor};picker.TabPages.Add(page);
    if(d==chosen)picker.SelectedTab=page;
   }
-  if(next.Count==0)picker.TabPages.Add(new TabPage("No controllers"){BackColor=BackColor});
+  if(next.Count==0)picker.TabPages.Add(new TabPage((Lang.T(127))){BackColor=BackColor});
   picker.SelectedTab.Controls.Add(editor);updating=false;
   if(selected==null||chosen==null||selected.id!=chosen.id)SelectLight(chosen);else selected=chosen;
  }
@@ -101,7 +101,7 @@ partial class Prism {
   restore.Checked=restore.Enabled&&EnabledFor(d);
   ShowStyle(ok?lights[d.id].style:new Style());
   strip.Visible=hex.Visible=ok;
-  status.Text=d==null?"No controller detected":!ok?"No verified lighting control":!d.Stable?"Session only / no stable ID":lights[d.id].handle!=null?"DualSense RGB / Live output":"DualSense RGB / Preview only";
+  status.Text=d==null?(Lang.T(128)):!ok?(Lang.T(129)):!d.Stable?(Lang.T(130)):lights[d.id].handle!=null?(Lang.T(131)):(Lang.T(132));
   updating=false;
  }
  Style ReadEditor(){return new Style{color=tint,effect=mode.SelectedIndex,level=brightness.Value,period=speed.Value,slot=slot.SelectedIndex};}
@@ -109,13 +109,13 @@ partial class Prism {
  void Profile(bool save){
   if(selected==null||!selected.Stable)return;
   try{
-   string f=FileFor(selected,"slot"+slot.SelectedIndex);
+   string f=FileFor(selected,(Lang.T(133))+slot.SelectedIndex);
    if(save){
     string value=ReadEditor().Encode();
     File.WriteAllText(f,value);File.WriteAllText(FileFor(selected,"saved"),value);
-    status.Text=restore.Checked?"Saved for this controller / Restore on":"Saved for this controller / Restore off";
-   }else{ShowStyle(Style.Read(f));status.Text="Loaded for this controller";}
-  }catch{status.Text=save?"Save failed":"Empty or invalid profile";}
+    status.Text=restore.Checked?(Lang.T(134)):(Lang.T(135));
+   }else{ShowStyle(Style.Read(f));status.Text=(Lang.T(136));}
+  }catch{status.Text=save?(Lang.T(137)):(Lang.T(138));}
  }
  void Stop(){if(selected!=null)lights[selected.id].Close();}
  bool StartLight(Target d,Light l){
@@ -127,7 +127,7 @@ partial class Prism {
  void Apply(){
   if(selected==null||!selected.sony)return;
   Light l=lights[selected.id];l.style=ReadEditor();
-  status.Text=StartLight(selected,l)?"DualSense RGB / Live output":"Unavailable / check connection";Frame();
+  status.Text=StartLight(selected,l)?(Lang.T(131)):(Lang.T(139));Frame();
  }
  void Output(){
   foreach(Target d in known){
@@ -141,7 +141,7 @@ partial class Prism {
    if(s.effect==2)scale*=0.55+0.45*Math.Cos(l.phase*2*Math.PI);
    Color value=Color.FromArgb((int)(c.R*scale/100),(int)(c.G*scale/100),(int)(c.B*scale/100));
    if((l.count++%25==0||value!=l.last)&&!l.handle.Send(value,false)){
-    l.Close();if(d==selected)status.Text="Write failed / reconnect and apply";
+    l.Close();if(d==selected)status.Text=(Lang.T(140));
    }
    l.last=value;
   }

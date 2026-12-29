@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>PrismPad · @NAME@</title>
+<style>body{font:17px/1.5 system-ui;background:#121728;color:#f3f6ff;margin:auto;max-width:800px;padding:18px}header{position:sticky;top:0;background:#1c2540;padding:16px;border-radius:16px}button{background:#66eadd;border:none;border-radius:8px;padding:11px;font-weight:bold;margin:3px}h2{margin:0}p{border-bottom:1px solid #373e55;padding:5px}output{display:block;color:#8df}</style>
+<header><h2 translate="no">PrismPad · @NAME@ (@CODE@)</h2>
+Use automatic translation if supported. Otherwise use your browser’s Translate page command and select <b translate="no">@NAME@</b>. Review the phrases, save the pack and choose Import in PrismPad.<br>
+<button id="go">Translate automatically</button><button id="save">Save language pack</button><output id="state"></output></header>
+<main>@CONTENT@</main>
+<script>
+const rows=Array.from(document.querySelectorAll('main p')),original=rows.map(p=>p.innerText),dest='@CODE@'
+const go=document.querySelector('#go'),save=document.querySelector('#save'),msg=document.querySelector('#state')
+go.onclick=async()=>{
+ go.disabled=save.disabled=true
+ try{
+ const tr=await Translator.create({sourceLanguage:'en',targetLanguage:dest,monitor(m){m.addEventListener('downloadprogress',e=>msg.textContent=Math.round(e.loaded*100)+'%')}})
+ for(let i=0;i<rows.length;i++){rows[i].textContent=await tr.translate(original[i]);msg.textContent=(i+1)+' / '+rows.length}
+ tr.destroy()
+ }catch{msg.textContent='Use the browser menu to translate this page instead.'}
+ finally{go.disabled=save.disabled=false}
+}
+if(!('Translator' in window))go.hidden=true
+save.onclick=()=>{
+ const entries=rows.map(p=>p.innerText.replace(/\s+/g,' ').trim())
+ if(entries.filter((t,i)=>t!==original[i]).length<10||entries.some(t=>!t)){msg.textContent='Translate the page first.';return}
+ const tsv=['PrismPad-1\t'+dest,...entries.map((v,i)=>rows[i].dataset.i+'\t'+v)].join('\n')
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([tsv],{type:'text/tab-separated-values'}));link.download='PrismPad-'+dest+'.tsv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+</script></html>

@@ -1,9 +1,17 @@
 # PrismPad
 
 ## [Windows](Windows)
-[Windows 1.6.8 executable](Windows/PrismPad.exe) for .NET Framework 4.8. Download the raw file and run in a writable folder. Unsigned. Build instructions in Windows/AGENTS.md. The included Dual.mesh is already prepared. Keep this repository private pending artwork and model redistribution rights.
+[Windows 1.7.0 executable](Windows/PrismPad.exe) for .NET Framework 4.8. Download the raw file and run in a writable folder. Unsigned. Build instructions in Windows/AGENTS.md. The included Dual.mesh is already prepared. Model and artwork redistribution rights have not been verified.
 
-Open Stream, select a game and open the overlay. Capture the PrismPad Inputs client area in OBS, with cursor and audio disabled. Use a green chroma key for green backgrounds. F10 pauses. All apps can reveal private typing. Use a specific game when possible. OBS scene collections and personal settings are excluded.
+Open Stream, select a game and open the overlay. If upgrading, reselect the PrismPad Inputs window in OBS to pick up its distinct window class. Capture the PrismPad Inputs client area in OBS, with cursor and audio disabled. Use a green chroma key for green backgrounds. F10 pauses. All apps can reveal private typing. Use a specific game when possible. OBS scene collections and personal settings are excluded.
+
+### Windows 1.7.0
+
+Select Xbox Series X|S 1–4 in the upper left for a rotatable Carbon Black controller. Each entry reads the corresponding XInput slot. Offline slots still show the model. XInput cannot identify the physical controller by slot alone. Lighting and Customize still target DualSense. The 46-part model was converted from the supplied Carbon-R03 study and is an approximation.
+
+Select Languages below the controller list. Search native names, codes and translated names from Unicode CLDR. English and Spanish work offline. For the extended list, keep the optional LanguageData directory beside the executable. See its README and licenses. Native names and aliases are limited to the available data.
+
+For another language, choose Translate. The generated local HTML includes only static UI phrases. Use a compatible browser translator, review the translation, save the TSV and choose Import in PrismPad. Browser translation can send phrases to its provider. Availability varies by language, font and browser. Apply and restart after saving your work. Built-in key legends, device identifiers and OBS window titles stay stable.
 
 ## [Android](Android)
 [Android 1.1 preview APK](Android/PrismPad.apk). Download the raw APK to Android 6 or newer and open it for personal testing. Signed with the existing debug key. RGB needs Android 12 or newer and a supported light. Opening Input tester pauses Android lighting. Use a current Android System WebView.

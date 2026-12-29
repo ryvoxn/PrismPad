@@ -49,15 +49,15 @@ static partial class Controllers {
      chain+=" "+ancestor;
     }
     Match m=Regex.Match(chain,@"VID[_&](?:[A-F0-9]{4})?([A-F0-9]{4})&PID[_&]([A-F0-9]{4})");
-    string code=m.Success?m.Groups[1].Value+":"+m.Groups[2].Value:"ID unknown";
+    string code=m.Success?m.Groups[1].Value+":"+m.Groups[2].Value:(Lang.T(13));
     bool virt=Regex.IsMatch(chain,@"VIGEM|VJOY|VIRTUAL|ROOT\\|SWD\\|VUSB");
     bool bt=chain.Contains("BTH");
-    string link=virt?"Virtual or software bus":bt?"Bluetooth":chain.Contains(@"USB\VID_")?"USB":"Unknown connection";
+    string link=virt?(Lang.T(16)):bt?"Bluetooth":chain.Contains(@"USB\VID_")?"USB":(Lang.T(20));
     string name=Property(set,node,12);if(name=="")name=Property(set,node,0);
-    string lighting="Lighting unverified";
-    if(code=="054C:0CE6"){name="Sony DualSense";if(!virt)lighting="RGB light bar";}
-    if(code=="3537:10A8"){name="GameSir G7 Pro receiver";if(!virt)link="USB receiver / pairing unknown";}
-    if(code=="3537:10A9"){name="GameSir G7 Pro (XInput)";if(!virt)link="USB / link type uncertain";}
+    string lighting=(Lang.T(21));
+    if(code=="054C:0CE6"){name="Sony DualSense";if(!virt)lighting=(Lang.T(24));}
+    if(code=="3537:10A8"){name=(Lang.T(25));if(!virt)link=(Lang.T(26));}
+    if(code=="3537:10A9"){name="GameSir G7 Pro (XInput)";if(!virt)link=(Lang.T(28));}
     if(code=="3537:10A7"||code=="3537:6701")name="GameSir G7 Pro";
     string key=Property(set,node,36);
     Guid container;
@@ -239,7 +239,7 @@ partial class Prism : Form {
  }
  Color gray=Color.FromArgb(50,56,76),blue=Color.FromArgb(66,85,206);
  TabControl tabs=new TabControl();
- TabPage triggers=new TabPage("Triggers");
+ TabPage triggers=new TabPage((Lang.T(37)));
  Pad usb; bool active;
  Label info;
  NumericUpDown[] zone=new NumericUpDown[2],force=new NumericUpDown[2],threshold=new NumericUpDown[2];
@@ -252,7 +252,7 @@ partial class Prism : Form {
  Label Note(string text,int x,int y,int w,int size){
   Label l=Caption(text,x,y,w,size);triggers.Controls.Add(l);return l;
  }
- TabPage hair=new TabPage("Hair trigger test");
+ TabPage hair=new TabPage((Lang.T(38)));
  NumericUpDown[] point=new NumericUpDown[2],gap=new NumericUpDown[2];
  Label[] readout=new Label[2];
  CheckBox preview=new CheckBox();
@@ -266,31 +266,31 @@ partial class Prism : Form {
  }
  void HairTab(){
   hair.BackColor=BackColor;tabs.TabPages.Add(hair);
-  HairNote("Hair trigger test",22,14,450,17);
-  HairNote("USB preview only. No output is sent to games.",23,58,460,11);
-  preview.Text="Enable live test";preview.SetBounds(25,95,300,32);hair.Controls.Add(preview);
+  HairNote((Lang.T(38)),22,14,450,17);
+  HairNote((Lang.T(39)),23,58,460,11);
+  preview.Text=(Lang.T(40));preview.SetBounds(25,95,300,32);hair.Controls.Add(preview);
   preview.CheckedChanged+=delegate{UpdateTest(-1);};
   for(int j=0;j<2;j++){
    int y=142+140*j;
    readout[j]=Caption("",24,y,455,11);hair.Controls.Add(readout[j]);
-   HairNote("Press at (1-255)",24,y+40,185,10);
-   HairNote("Release margin (0-10)",245,y+40,215,10);
+   HairNote((Lang.T(41)),24,y+40,185,10);
+   HairNote((Lang.T(42)),245,y+40,215,10);
    point[j]=Number(28,y+72,1,255,1);gap[j]=Number(250,y+72,0,10,0);
    hair.Controls.Add(point[j]);hair.Controls.Add(gap[j]);
    point[j].ValueChanged+=delegate{UpdateTest(-1);};
    gap[j].ValueChanged+=delegate{UpdateTest(-1);};
   }
-  HairNote("1 is the smallest measurable pull. Raise it if idle input flickers.",23,426,464,10);
-  HairNote("A margin of 2 at press 5 holds until input falls below 3.",23,461,460,10);
-  HairNote("Zero always releases. Resistance is set on the Triggers tab.",23,495,460,10);
-  hair.Controls.Add(ActionButton("Reconnect USB",26,529,185,gray,delegate{Connect();}));
+  HairNote((Lang.T(43)),23,426,464,10);
+  HairNote((Lang.T(44)),23,461,460,10);
+  HairNote((Lang.T(45)),23,495,460,10);
+  hair.Controls.Add(ActionButton((Lang.T(46)),26,529,185,gray,delegate{Connect();}));
   UpdateTest(-1);
  }
  void UpdateTest(int sample){
   for(int j=0;j<2;j++){
    int raw=(sample>>(8*j))&255;
    output[j]=!preview.Checked||sample<0?0:Map(raw,(int)point[j].Value,(int)gap[j].Value,output[j]);
-   readout[j].Text=(j==0?"L2    ":"R2    ")+(!preview.Checked?"Test off":sample<0?"Waiting for USB":"Raw "+raw+" / 255      Simulated "+output[j]+" / 255");
+   readout[j].Text=(j==0?"L2    ":"R2    ")+(!preview.Checked?(Lang.T(47)):sample<0?(Lang.T(48)):(Lang.T(49)+" ")+raw+(" "+Lang.T(50)+" ")+output[j]+" / 255");
   }
  }
  bool CheckMapping(){
@@ -309,7 +309,7 @@ partial class Prism : Form {
   }
   return pass;
  }
- TabPage devices=new TabPage("Devices");
+ TabPage devices=new TabPage((Lang.T(51)));
  Label updated;
  TextBox inventory;
  Button refresh;
@@ -323,28 +323,28 @@ partial class Prism : Form {
    int top=0;
    foreach(Target d in found){
     string[] parts=d.detail.Split(new[]{Environment.NewLine},StringSplitOptions.None);
-    string link=d.receiver?"USB receiver":parts[parts.Length-1].Split('/')[0].Trim();
+    string link=d.receiver?(Lang.T(52)):parts[parts.Length-1].Split('/')[0].Trim();
     string title=d.receiver?"GameSir G7 Pro":d.name.Replace(" (XInput)","");
     var card=new Panel{BackColor=Color.FromArgb(34,40,58),Bounds=new Rectangle(0,top,428,88)};
     var accent=d.sony?Color.Aquamarine:Color.FromArgb(185,194,219);
     card.Controls.Add(new Panel{BackColor=accent,Bounds=new Rectangle(0,0,4,88)});
     card.Controls.Add(new Label{Text=title,UseMnemonic=false,AutoEllipsis=true,Font=new Font("Segoe UI",12,FontStyle.Bold),Bounds=new Rectangle(16,11,396,30)});
     card.Controls.Add(new Label{Text=link,AutoEllipsis=true,Bounds=new Rectangle(17,50,201,27),ForeColor=Color.LightSteelBlue});
-    card.Controls.Add(new Label{Text=d.sony?"Light bar":"Lighting unverified",ForeColor=accent,TextAlign=ContentAlignment.TopRight,Bounds=new Rectangle(216,50,194,27)});
+    card.Controls.Add(new Label{Text=d.sony?(Lang.T(54)):(Lang.T(21)),ForeColor=accent,TextAlign=ContentAlignment.TopRight,Bounds=new Rectangle(216,50,194,27)});
     deviceCards.Controls.Add(card);top+=100;
    }
-   if(top==0)deviceCards.Controls.Add(new Label{Text="No devices detected",AutoSize=true,Location=new Point(8,14)});
+   if(top==0)deviceCards.Controls.Add(new Label{Text=(Lang.T(55)),AutoSize=true,Location=new Point(8,14)});
   }finally{deviceCards.ResumeLayout();}
  }
  void DeviceTab(){
   devices.BackColor=BackColor;tabs.TabPages.Add(devices);
-  devices.Controls.Add(Caption("Connected Devices",22,18,440,17));
+  devices.Controls.Add(Caption((Lang.T(56)),22,18,440,17));
   updated=Caption("",24,67,300,10);devices.Controls.Add(updated);
-  refresh=ActionButton("Refresh",340,54,130,blue,delegate{ScanDevices();});devices.Controls.Add(refresh);
+  refresh=ActionButton((Lang.T(57)),340,54,130,blue,delegate{ScanDevices();});devices.Controls.Add(refresh);
   inventory=new TextBox{Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,BorderStyle=BorderStyle.None,BackColor=gray,ForeColor=Color.White,Font=new Font("Segoe UI",11)};
   deviceCards.SetBounds(23,111,452,351);deviceCards.AutoScroll=true;devices.Controls.Add(deviceCards);
-  devices.Controls.Add(Caption("A USB receiver can appear even when its controller is off.",22,480,460,10));
-  devices.Controls.Add(Caption("Select a device in Lighting to see its controls.",22,518,460,10));
+  devices.Controls.Add(Caption((Lang.T(58)),22,480,460,10));
+  devices.Controls.Add(Caption((Lang.T(59)),22,518,460,10));
   poll.Interval=3000;poll.Tick+=delegate{ScanDevices();};poll.Start();
  }
  void ScanDevices(){
@@ -355,38 +355,38 @@ partial class Prism : Form {
   worker.RunWorkerCompleted+=delegate(object sender,System.ComponentModel.RunWorkerCompletedEventArgs e){
    worker.Dispose();if(IsDisposed||Disposing)return;
    scanning=false;refresh.Enabled=true;
-   if(e.Error!=null){updated.Text="Scan failed. Refresh to retry.";inventory.Clear();DrawDevices(new Target[0]);return;}
+   if(e.Error!=null){updated.Text=(Lang.T(60));inventory.Clear();DrawDevices(new Target[0]);return;}
    Target[] found=(Target[])e.Result;
    Merge(found);AccessoriesFor(found);
    string[] rows=Array.ConvertAll(found,d=>d.detail);
-   string currentList=rows.Length==0?"No controllers detected.":string.Join(Environment.NewLine+Environment.NewLine,rows);
+   string currentList=rows.Length==0?(Lang.T(61)):string.Join(Environment.NewLine+Environment.NewLine,rows);
    if(inventory.Text!=currentList){inventory.Text=currentList;DrawDevices(found);}
-   updated.Text=rows.Length+(rows.Length==1?" device":" devices")+"    /    Updated "+DateTime.Now.ToString("HH:mm:ss");
+   updated.Text=rows.Length+(rows.Length==1?(" "+Lang.T(62)):(" "+Lang.T(63)))+("    "+Lang.T(64)+" ")+DateTime.Now.ToString("HH:mm:ss");
   };worker.RunWorkerAsync();
  }
  void BuildTabs(){
-  TabPage rgb=new TabPage("Lighting");
+  TabPage rgb=new TabPage((Lang.T(66)));
   rgb.BackColor=triggers.BackColor=BackColor;
   while(Controls.Count>0)rgb.Controls.Add(Controls[0]);
   ClientSize=new Size(506,604);tabs.Dock=DockStyle.Fill;tabs.TabPages.Add(rgb);tabs.TabPages.Add(triggers);Controls.Add(tabs);
-  Note("Adaptive triggers",22,12,445,17);
-  Note("Resistance changes feel only. Games still receive normal travel.",23,53,465,10);
+  Note((Lang.T(67)),22,12,445,17);
+  Note((Lang.T(68)),23,53,465,10);
   for(int j=0;j<2;j++){
    int y=88+j*155;
    Note(j==0?"L2":"R2",23,y,55,13);
-   readings[j]=Note("No input",90,y+3,372,10);
+   readings[j]=Note((Lang.T(69)),90,y+3,372,10);
    bars[j]=new ProgressBar{Maximum=255};bars[j].SetBounds(26,y+35,437,12);triggers.Controls.Add(bars[j]);
-   Note("Start zone (0-9)",23,y+61,145,10);
-   Note("Force (0 = off)",180,y+61,140,10);
-   Note("Preview %",342,y+61,133,10);
+   Note((Lang.T(70)),23,y+61,145,10);
+   Note((Lang.T(71)),180,y+61,140,10);
+   Note((Lang.T(72)),342,y+61,133,10);
    zone[j]=Number(26,y+94,0,9,1);force[j]=Number(184,y+94,0,4,0);threshold[j]=Number(345,y+94,1,100,15);
   }
-  Note("Lower zones start earlier. Preview % only controls the meter.",23,395,460,10);
-  applyEffect=ActionButton("Apply resistance",26,433,210,blue,delegate{SetEffect(false);});
-  clearEffect=ActionButton("Restore both / Off",249,433,214,gray,delegate{SetEffect(true);});
+  Note((Lang.T(73)),23,395,460,10);
+  applyEffect=ActionButton((Lang.T(74)),26,433,210,blue,delegate{SetEffect(false);});
+  clearEffect=ActionButton((Lang.T(75)),249,433,214,gray,delegate{SetEffect(true);});
   triggers.Controls.Add(applyEffect);triggers.Controls.Add(clearEffect);
-  info=Note("USB required",23,487,455,10);
-  Button retry=ActionButton("Reconnect USB",26,521,172,gray,delegate{Connect();});
+  info=Note((Lang.T(76)),23,487,455,10);
+  Button retry=ActionButton((Lang.T(46)),26,521,172,gray,delegate{Connect();});
   triggers.Controls.Add(retry);
   HairTab();DeviceTab();
   tabs.SelectedIndexChanged+=delegate{if(tabs.SelectedTab==devices)ScanDevices();else if((tabs.SelectedTab==hair||tabs.SelectedTab==triggers)&&usb==null)Connect();};
@@ -402,7 +402,7 @@ partial class Prism : Form {
  void Connect(){
   bool released=Release();usb=selected!=null&&selected.sony?Pad.Find(true,selected.id):null;
   if(usb!=null)usb.Listen();
-  info.Text=!released?"Reset failed. Reconnect and press Restore.":usb==null?"Connect via USB and press Reconnect USB.":"USB connected. Choose force 1-4 and apply.";
+  info.Text=!released?(Lang.T(77)):usb==null?(Lang.T(78)):(Lang.T(79));
  }
  void SetEffect(bool clear){
   if(clear)force[0].Value=force[1].Value=0;
@@ -410,27 +410,27 @@ partial class Prism : Form {
   if(usb==null)return;
   int l=(int)force[0].Value,r=(int)force[1].Value;
   if(usb.Trigger((int)zone[0].Value,l,(int)zone[1].Value,r)){
-   active=l+r>0;info.Text=active?"Applied    L2 force "+l+"    R2 force "+r:"Both effects off";
-  }else{active=true;Release();info.Text="Write failed. Reconnect and press Restore.";}
+   active=l+r>0;info.Text=active?(Lang.T(80)+" ")+l+("    "+Lang.T(81)+" ")+r:(Lang.T(82));
+  }else{active=true;Release();info.Text=(Lang.T(83));}
  }
  void MonitorInput(){
-  if(usb!=null&&usb.lost){Release();info.Text="USB input lost. Reconnect and press Restore.";}
+  if(usb!=null&&usb.lost){Release();info.Text=(Lang.T(84));}
   int v=usb==null?-1:usb.sample;UpdateTest(v);
   for(int j=0;j<2;j++){
    int raw=v<0?0:(v>>(8*j))&255;
    bars[j].Value=raw;
-   readings[j].Text=v<0?"Waiting for USB":(raw*100/255)+"%   /   "+(raw*100>=255*threshold[j].Value?"Preview active":"Below threshold");
+   readings[j].Text=v<0?(Lang.T(48)):(raw*100/255)+"%   /   "+(raw*100>=255*threshold[j].Value?(Lang.T(85)):(Lang.T(86)));
   }
  }
  public Prism(){
   Text="PrismPad";Font=new Font("Segoe UI",10);BackColor=Color.FromArgb(19,22,33);
   ForeColor=Color.WhiteSmoke;ClientSize=new Size(496,560);FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
   StartPosition=FormStartPosition.CenterScreen;
-  status=Caption("Checking controllers...",16,12,335,10);
+  status=Caption((Lang.T(88)),16,12,335,10);
   strip.SetBounds(30,101,436,12);Controls.Add(strip);
   hex=Caption("",28,131,135,12);
-  List(mode,171,130,145,"Solid","Rainbow","Breathe");
-  ActionButton("Pick color",328,125,138,gray,delegate{
+  List(mode,171,130,145,(Lang.T(89)),(Lang.T(90)),(Lang.T(91)));
+  ActionButton((Lang.T(92)),328,125,138,gray,delegate{
    Target opening=selected;
    using(ColorDialog dialog=new ColorDialog{Color=tint,FullOpen=true}){
     if(dialog.ShowDialog()==DialogResult.OK&&selected==opening)Pick(dialog.Color);
@@ -443,11 +443,11 @@ partial class Prism : Form {
   }
   level=Caption("",28,241,440,11);Slider(brightness,270,0,100,70);
   rate=Caption("",28,315,440,11);Slider(speed,345,1,20,5);
-  List(slot,30,402,155,"Profile 1","Profile 2","Profile 3","Profile 4");
-  saveButton=ActionButton("Save",198,397,128,gray,delegate{Profile(true);});
-  loadButton=ActionButton("Load",338,397,128,gray,delegate{Profile(false);});
-  ActionButton("Apply live",30,456,208,blue,delegate{Apply();});
-  ActionButton("Stop output",250,456,216,gray,delegate{Stop();status.Text="Paused   /   Last color may stay on";});
+  List(slot,30,402,155,(Lang.T(93)),(Lang.T(94)),(Lang.T(95)),(Lang.T(96)));
+  saveButton=ActionButton((Lang.T(97)),198,397,128,gray,delegate{Profile(true);});
+  loadButton=ActionButton((Lang.T(98)),338,397,128,gray,delegate{Profile(false);});
+  ActionButton((Lang.T(99)),30,456,208,blue,delegate{Apply();});
+  ActionButton((Lang.T(100)),250,456,216,gray,delegate{Stop();status.Text=(Lang.T(101));});
   SelectionUI();
   BuildTabs();BuildAudio();Branding();timer.Interval=40;timer.Tick+=delegate{Frame();MonitorInput();};timer.Start();
   editor.Enabled=false;Frame();
@@ -469,8 +469,8 @@ partial class Prism : Form {
   Color next=mode.SelectedIndex==0?Color.FromArgb(c.R*brightness.Value/100,c.G*brightness.Value/100,c.B*brightness.Value/100):Color.FromArgb((int)(c.R*f),(int)(c.G*f),(int)(c.B*f));
   current=next;
   strip.BackColor=current;hex.Text=ColorTranslator.ToHtml(current);
-  level.Text="Brightness     "+brightness.Value+"%";
-  rate.Text="Cycle time     "+speed.Value+" seconds";speed.Enabled=mode.SelectedIndex!=0;
+  level.Text=(Lang.T(102)+"     ")+brightness.Value+"%";
+  rate.Text=(Lang.T(103)+"     ")+speed.Value+(" "+Lang.T(104));speed.Enabled=mode.SelectedIndex!=0;
   Output();
  }
  protected override void OnFormClosed(FormClosedEventArgs e){redraw.Dispose();StopWatching();soundClock.Dispose();CloseSound();poll.Dispose();timer.Dispose();Release();foreach(Light l in lights.Values)l.Close();base.OnFormClosed(e);}

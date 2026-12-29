@@ -14,52 +14,76 @@ partial class Prism {
  void BuildStream(){
   var p=streamPage;
   Action<string,int,int,int> note=(s,y,h,size)=>p.Controls.Add(new Label{Text=s,Bounds=new Rectangle(22,y,460,h),ForeColor=Color.White,Font=new Font("Segoe UI",size)});
-  note("Stream overlay",15,44,19);
-  note("Capture PrismPad Inputs in OBS. If transparency is lost, enable green screen and add a green Chroma Key filter.",64,64,10);
-  var mode=new ComboBox();List(mode,22,135,450,"Auto switch   /   Keyboard + mouse or controller","Keyboard + mouse only","Controller only");p.Controls.Add(mode);
-  note("Keyboard and mouse source",187,30,11);
+  note((Lang.T(402)),15,44,19);
+  note((Lang.T(403)),64,64,10);
+  var mode=new ComboBox();List(mode,22,135,450,(Lang.T(404)),(Lang.T(405)),(Lang.T(406)));p.Controls.Add(mode);
+  note((Lang.T(407)),187,30,11);
   var games=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Bounds=new Rectangle(22,222,306,32)};
   p.Controls.Add(games);
+  string pref=System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PrismPad","overlay-all-apps.txt");
+  bool allowed=false;
+  try{allowed=System.IO.File.ReadAllText(pref)=="explicit-opt-in-v1";}catch(System.IO.IOException){}catch(UnauthorizedAccessException){}
   Action refreshGames=()=>{
-   games.Items.Clear();games.Items.Add(new GameChoice{label="Live test - focus PrismPad Inputs"});games.Items.Add(new GameChoice{background=true,label="All apps - second monitor"});
+   var before=games.SelectedItem as GameChoice;
+   games.Items.Clear();games.Items.Add(new GameChoice{label=(Lang.T(410))});games.Items.Add(new GameChoice{background=true,label=(Lang.T(411))});
    int own=Process.GetCurrentProcess().Id;foreach(Process proc in Process.GetProcesses())using(proc){
     try{IntPtr h=proc.MainWindowHandle;if(h!=IntPtr.Zero&&proc.Id!=own)games.Items.Add(new GameChoice{window=h,pid=proc.Id,label=proc.ProcessName+"  ("+proc.Id+")"});}catch(InvalidOperationException){}catch(System.ComponentModel.Win32Exception){}
    }
-   games.SelectedIndex=0;
+   int next=allowed?1:0;
+   if(before!=null&&before.window!=IntPtr.Zero)for(int k=2;k<games.Items.Count;k++){var row=(GameChoice)games.Items[k];if(row.pid==before.pid&&row.window==before.window)next=k;}
+   games.SelectedIndex=next;
   };
-  p.Controls.Add(ActionButton("Refresh",340,216,132,blue,delegate{refreshGames();}));
+  p.Controls.Add(ActionButton((Lang.T(57)),340,216,132,blue,delegate{refreshGames();}));
   p.VisibleChanged+=delegate{if(p.Visible&&games.Items.Count==0)refreshGames();};
-  var green=new CheckBox{Text="OBS green screen (off = transparent window)",Bounds=new Rectangle(22,264,448,32),ForeColor=Color.White};p.Controls.Add(green);
-  note("Choose a game on either monitor. All apps shows keys even in chat and password fields. F10 pauses. Change the source here while the overlay is open.",309,105,10);
-  var status=new Label{Bounds=new Rectangle(22,485,453,74),ForeColor=Color.LightSteelBlue,Text="Off   /   No input history is saved."};p.Controls.Add(status);
+  var green=new CheckBox{Text=(Lang.T(412)),Bounds=new Rectangle(22,264,448,32),ForeColor=Color.White};p.Controls.Add(green);
+  note((Lang.T(413)),309,105,10);
+  var status=new Label{Bounds=new Rectangle(22,485,453,74),ForeColor=Color.LightSteelBlue,Text=(Lang.T(414))};p.Controls.Add(status);
 
-  Action<GameChoice> describe=c=>status.Text=c.background?"All apps active. F10 pauses. Switch to Live test before private typing.":c.window==IntPtr.Zero?"Live test requires overlay focus. Pick a game above to play on another screen.":"Focus the selected game on either monitor. F10 pauses.";
+  Action<GameChoice> describe=c=>status.Text=c.background?(Lang.T(415)):c.window==IntPtr.Zero?(Lang.T(416)):(Lang.T(417));
   games.SelectedIndexChanged+=delegate{
    var target=games.SelectedItem as GameChoice;
-   if(target!=null&&target.background&&MessageBox.Show(this,"Displayed keys can light up in any app, even while entering passwords. F10 pauses. Enable for this session?","Show keys across both monitors",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes){games.SelectedIndex=0;target=(GameChoice)games.SelectedItem;}
-   var win=overlay;if(win!=null&&target!=null){win.game=target;describe(target);}
+   if(target==null)return;
+   if(target.background&&!allowed){
+    using(var dlg=new Form{Text=(Lang.T(418)),ClientSize=new Size(510,175),StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,ShowInTaskbar=false,Font=new Font("Segoe UI",10)}){
+     dlg.Controls.Add(new Label{Bounds=new Rectangle(16,12,480,110),Text=(Lang.T(419))});
+     var cancel=new Button{Text=(Lang.T(420)),Bounds=new Rectangle(379,130,112,34),DialogResult=DialogResult.Cancel};
+     dlg.Controls.Add(cancel);dlg.CancelButton=cancel;dlg.AcceptButton=cancel;
+     dlg.Controls.Add(new Button{Text=(Lang.T(421)),Bounds=new Rectangle(16,130,185,34),DialogResult=DialogResult.Yes});
+     dlg.Controls.Add(new Button{Text=(Lang.T(422)),Bounds=new Rectangle(209,130,162,34),DialogResult=DialogResult.No});
+     var result=dlg.ShowDialog(this);
+     if(result!=DialogResult.Yes&&result!=DialogResult.No){games.SelectedIndex=0;return;}
+     if(result==DialogResult.Yes)try{
+      System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(pref));
+      System.IO.File.WriteAllText(pref,"explicit-opt-in-v1");
+     }catch(Exception){MessageBox.Show(this,(Lang.T(423)));}
+     allowed=true;
+    }
+   }else if(!target.background&&allowed){
+    allowed=false;
+    try{System.IO.File.Delete(pref);}catch(Exception){MessageBox.Show(this,(Lang.T(424)));}
+   }   var win=overlay;if(win!=null&&target!=null){win.game=target;describe(target);}
   };
   
   Button open=null;
-  open=ActionButton("Open overlay",22,422,216,blue,delegate{
+  open=ActionButton((Lang.T(425)),22,422,216,blue,delegate{
    open.Enabled=false;
-   if(overlay!=null){CloseInputs();status.Text="Closing overlay. Click Open again to apply changes.";return;}
+   if(overlay!=null){CloseInputs();status.Text=(Lang.T(426));return;}
    var choice=(GameChoice)games.SelectedItem;
    int layout=mode.SelectedIndex;bool chroma=green.Checked;
    var icon=Icon;
    var thread=new System.Threading.Thread(new System.Threading.ThreadStart(delegate{
     using(var window=new InputWindow(this,choice,layout,chroma)){
      window.Icon=icon;
-     window.Shown+=delegate{overlay=window;};
+     window.Shown+=delegate{overlay=window;BeginInvoke(new Action(delegate{if(overlay==window&&games.SelectedItem!=null)window.game=(GameChoice)games.SelectedItem;}));};
      Application.Run(window);
      overlay=null;
-     if(!IsDisposed&&IsHandleCreated)try{BeginInvoke(new Action(delegate{if(overlay==null){open.Enabled=true;if(games.SelectedIndex==1)games.SelectedIndex=0;status.Text="Overlay closed.";}}));}catch(InvalidOperationException){}
+     if(!IsDisposed&&IsHandleCreated)try{BeginInvoke(new Action(delegate{if(overlay==null){open.Enabled=true;status.Text=(Lang.T(427));}}));}catch(InvalidOperationException){}
     }
    }));
    thread.IsBackground=true;thread.SetApartmentState(System.Threading.ApartmentState.STA);thread.Start();
-   if(layout==2)status.Text="Controller only.";else describe(choice);
+   if(layout==2)status.Text=(Lang.T(428));else describe(choice);
   });p.Controls.Add(open);
-  p.Controls.Add(ActionButton("Stop overlay",250,422,222,Color.FromArgb(50,56,76),delegate{CloseInputs();}));
+  p.Controls.Add(ActionButton((Lang.T(429)),250,422,222,Color.FromArgb(50,56,76),delegate{CloseInputs();}));
   FormClosing+=delegate{CloseInputs();};
  }
  sealed class AutoLayout {
@@ -104,6 +128,10 @@ partial class Prism {
   readonly string[] labels={"Esc","F1","F2","F3","F4","F5","F6","F7","`","1","2","3","4","5","6","7","Tab","Q","W","E","R","T","Y","U","Caps","A","S","D","F","G","H","J","Shift","Z","X","C","V","B","N","M","Ctrl","Win","Alt","Space"};  int[] litUntil=new int[49];bool[] physical=new bool[49];bool[] held=new bool[49];byte[] buf=new byte[80];bool focus,paused,wasF10,registered,xbox;
   AutoLayout auto=new AutoLayout();int dx,dy;bool scroll,showPad;long previous=-1;
   float mx,my;int wheel;byte[] pad;
+  // Give the overlay its own WinForms class for OBS window matching.
+  protected override CreateParams CreateParams {
+   get {var cp=base.CreateParams;cp.ClassStyle|=3;return cp;}
+  }
   public InputWindow(Prism parent,GameChoice target,int layout,bool green){
    app=parent;game=target;mode=layout;keyed=green;Text="PrismPad Inputs";
    DoubleBuffered=true;ResizeRedraw=true;BackColor=Color.Lime;if(!green)TransparencyKey=Color.Lime;
