@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Windows.Forms;
 using System.Drawing;
@@ -89,6 +89,9 @@ sealed partial class ModelView {
  static bool Mark(int id,float x,float y){
   float ax=Math.Abs(x),ay=Math.Abs(y);
   switch(id){
+   case -1:return (ax<1.35&&y>=-7&&y<=2)||(ax<=5&&Math.Abs(y+7-ax)<1.6)||(ax<=9&&y>=0&&y<=7&&(ax>=6.7||y>=4.7));
+   case -2:return (Math.Abs(x-3)<=7&&Math.Abs(y-2)<=6&&(Math.Abs(x-3)>=4.6||Math.Abs(y-2)>=3.6))||((x< -4||y< -4)&&Math.Abs(x+3)<=7&&Math.Abs(y+2)<=6&&(Math.Abs(x+3)>=4.6||Math.Abs(y+2)>=3.6));
+   case -3:return ax<=8&&(ay<1.3||Math.Abs(ay-5)<1.25);
    case 34:return y>=-11&&y<=9&&(Math.Abs(ax-(y+10)*.56f)<1.45f||y>6&&ax<11);
    case 35:float r=x*x+y*y;return r>69&&r<130;
    case 36:return Math.Abs(ax-ay)<2&&ax<9&&ay<9;
@@ -236,21 +239,65 @@ partial class Prism {
   foreach(var d in items)if(d.receiver)s+=d.name+("\n"+Lang.T(361)+"\n\n");
   accessoryInfo.Text=s==""?(Lang.T(362)):s;
  }
+ bool xboxStudio;
+ Panel xboxPanel=new Panel();
+ void ChooseStudio(bool xbox){
+  xboxStudio=xbox;
+  designer.Visible=view.studio&&!xbox;
+  xboxPanel.Visible=view.studio&&xbox;
+ }
  void BuildStudio(){
+  source.SelectedIndexChanged+=delegate{if(view.studio)ChooseStudio(source.SelectedIndex>0);};
   var nav=new Panel{Dock=DockStyle.Top,Height=50,BackColor=view.BackColor};
   var pages=new Control[]{tabs,designer,accessories,streamPage};var buttons=new Button[4];
   for(int i=0;i<4;i++){
    int j=i;
    buttons[i]=ActionButton(new[]{(Lang.T(363)),(Lang.T(364)),(Lang.T(365)),(Lang.T(366))}[i],5+i*125,6,120,i==0?blue:Color.FromArgb(42,49,67),delegate{
     for(int k=0;k<4;k++){pages[k].Visible=k==j;buttons[k].BackColor=k==j?blue:Color.FromArgb(42,49,67);}
-    view.studio=j==1;if(j==2)ScanDevices();
+    view.studio=j==1;ChooseStudio(source.SelectedIndex>0);if(j==2)ScanDevices();
     from=view.rotation;goal=from+Math.IEEERemainder((j==0&&(tabs.SelectedTab==triggers||tabs.SelectedTab==hair)?Math.PI:0)-from,2*Math.PI);startTime=animation.ElapsedMilliseconds;
    });nav.Controls.Add(buttons[i]);
   }
-  foreach(Panel p in new[]{designer,accessories,streamPage}){
+  foreach(Panel p in new[]{designer,accessories,streamPage,xboxPanel}){
    p.Bounds=new Rectangle(0,54,506,settingsPanel.Height-54);p.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Bottom;p.AutoScroll=true;p.Visible=false;settingsPanel.Controls.Add(p);
   }
   BuildStream();
+  designer.Controls.Add(ActionButton("Xbox",22,456,146,blue,delegate{ChooseStudio(true);}));
+  var xp=xboxPanel;
+  xp.Controls.Add(new Label{Text="Xbox",Bounds=new Rectangle(22,20,240,40),Font=new Font("Segoe UI",18),ForeColor=Color.White});
+  xp.Controls.Add(ActionButton("DualSense",300,14,166,blue,delegate{ChooseStudio(false);}));
+  xp.Controls.Add(new Label{Text=Lang.T(372),Bounds=new Rectangle(22,66,450,36),ForeColor=Color.LightSteelBlue});
+  var labels=new[]{Lang.T(374),Lang.T(375),Lang.T(378),"D-pad",Lang.T(382),Lang.T(37),Lang.T(461)};
+  var xboxDefaults=new[]{Color.Red,Color.White,Color.FromArgb(26,26,26),Color.Black,Color.Black,Color.Black,Color.FromArgb(27,28,31)};
+  var sw=new Button[7];
+  Action updateXbox=delegate{for(int i=0;i<7;i++){
+   Color c=view.xboxPaint[i].IsEmpty?xboxDefaults[i]:view.xboxPaint[i];
+   sw[i].BackColor=c;sw[i].ForeColor=c.GetBrightness()>.6?Color.Black:Color.White;
+  }};
+  for(int i=0;i<7;i++){
+   int index=i;
+   sw[i]=ActionButton(labels[i],22+i%3*152,110+i/3*57,144,blue,delegate{
+    using(var dlg=new ColorDialog{Color=sw[index].BackColor,FullOpen=true}){
+     if(dlg.ShowDialog(this)==DialogResult.OK){view.xboxPaint[index]=dlg.Color;updateXbox();}
+    }
+   });sw[i].Height=48;xp.Controls.Add(sw[i]);
+  }
+  updateXbox();
+  var xs=new ComboBox();List(xs,22,306,150,Lang.T(384),Lang.T(385),Lang.T(386),Lang.T(387));xp.Controls.Add(xs);
+  var notice=new Label{Bounds=new Rectangle(22,435,440,70),ForeColor=Color.LightSteelBlue};xp.Controls.Add(notice);
+  Action<bool> storeXbox=save=>{try{
+   string path=Path.Combine(Application.StartupPath,"Xbox-Design-"+xs.SelectedIndex+".txt");
+   if(save)File.WriteAllLines(path,Array.ConvertAll(view.xboxPaint,c=>c.IsEmpty?"default":c.ToArgb().ToString()));
+   else{
+    var lines=File.ReadAllLines(path);if(lines.Length!=7)throw new InvalidDataException();
+    view.xboxPaint=Array.ConvertAll(lines,line=>line=="default"?Color.Empty:Color.FromArgb(int.Parse(line)));updateXbox();
+   }
+   notice.Text=xs.Text+" "+Lang.T(save?390:391);
+  }catch{notice.Text=Lang.T(save?392:393);}};
+  xp.Controls.Add(ActionButton(Lang.T(97),184,300,134,blue,delegate{storeXbox(true);}));
+  xp.Controls.Add(ActionButton(Lang.T(98),328,300,136,blue,delegate{storeXbox(false);}));
+  xp.Controls.Add(ActionButton(Lang.T(394),22,366,210,blue,delegate{view.xboxPaint=new Color[7];updateXbox();notice.Text=Lang.T(395);}));
+  xp.Controls.Add(ActionButton(Lang.T(396),244,366,220,blue,delegate{from=view.rotation;goal=from+Math.PI;startTime=animation.ElapsedMilliseconds;}));
   settingsPanel.Controls.Add(nav);nav.BringToFront();
   Action<Panel,string,int,int> title=(p,s,y,size)=>p.Controls.Add(new Label{Text=s,Bounds=new Rectangle(22,y,456,39),Font=new Font("Segoe UI",size),ForeColor=Color.White});
   title(accessories,(Lang.T(365)),17,19);
@@ -280,7 +327,7 @@ partial class Prism {
   }
   designer.Controls.Add(new Label{Text=(Lang.T(383)),Bounds=new Rectangle(176,276,292,26),ForeColor=Color.LightSteelBlue,TextAlign=ContentAlignment.MiddleRight});
   var slot=new ComboBox();List(slot,22,333,152,(Lang.T(384)),(Lang.T(385)),(Lang.T(386)),(Lang.T(387)));designer.Controls.Add(slot);
-  var msg=new Label{Bounds=new Rectangle(23,470,440,65),ForeColor=Color.LightSteelBlue,Text=(Lang.T(388))};designer.Controls.Add(msg);
+  var msg=new Label{Bounds=new Rectangle(23,510,440,65),ForeColor=Color.LightSteelBlue,Text=(Lang.T(388))};designer.Controls.Add(msg);
   Func<string> file=()=>Path.Combine(Application.StartupPath,"DualSense-Design-"+slot.SelectedIndex+".txt");
   Action<bool> profile=save=>{try{
    if(save){var a=Array.ConvertAll(chips,b=>b.BackColor.ToArgb().ToString());File.WriteAllLines(file(),a);}

@@ -4,9 +4,9 @@ using System.Drawing;
 using System.IO;
 using System.Reflection;
 sealed partial class ModelView {
- public bool carbon;
+ public bool carbon; public Color[] xboxPaint=new Color[7];
  readonly Dictionary<string,Batch> xboxParts=new Dictionary<string,Batch>();
- int[] xboxTexture;
+ int[] xboxTexture,blackControls;
  int xboxWidth;
  void LoadCarbon(){
   using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Carbon.mesh"))
@@ -19,6 +19,13 @@ sealed partial class ModelView {
     var bits=image.LockBits(new Rectangle(0,0,xboxWidth,height),System.Drawing.Imaging.ImageLockMode.ReadOnly,System.Drawing.Imaging.PixelFormat.Format32bppArgb);
     System.Runtime.InteropServices.Marshal.Copy(bits.Scan0,xboxTexture,0,xboxTexture.Length);
     image.UnlockBits(bits);
+    // Keep the original atlas intact for the shell and ABXY.
+    blackControls=new int[xboxTexture.Length];
+    for(int i=0;i<xboxTexture.Length;i++){
+     int red=(xboxTexture[i]>>16)&255;
+     int gray=red<128?220-red:18+red/24;
+     blackControls[i]=gray*0x010101;
+    }
    }
    while(stream.Position<stream.Length){
     string key=r.ReadString();int n=r.ReadInt32(),m=r.ReadInt32();
@@ -66,10 +73,25 @@ sealed partial class ModelView {
     double l=.54+.37*face-.31*ny-.16*side+.28*Math.Pow(Math.Max(0,.79*face-.46*ny-.36*side),12);
     pts[i]=Vertex(x,y,z,Math.Min(1,Math.Max(.35,l+.11)));pts[i].u=raw[j+6];pts[i].v=raw[j+7];
    }
+   int[] surface=xboxTexture;
+   if(stick!=0||name=="options"||name=="create"||name=="share"||name=="ps")surface=blackControls;
+   int part=entry.Key=="shell-14249"?0:entry.Key=="shell-46718"?1:stick!=0?2:name=="Hybrid"?3:name=="l1"||name=="r1"?4:trigger!=0?5:name=="share"||name=="create"||name=="options"?6:-1;
+   int mark=name=="share"?-1:name=="create"?-2:name=="options"?-3:0;
+   Color paintColor=part<0?Color.Empty:xboxPaint[part];
+   if(mark!=0){
+    for(int i=0;i<pts.Length;i++){
+     pts[i].u=raw[i*8]+(mark==-2?44:mark==-3?-40:0);
+     pts[i].v=raw[i*8+1]+(mark==-1?74:mark==-2?105:106);
+    }
+    if(paintColor.IsEmpty)paintColor=Color.FromArgb(27,28,31);
+   }
+   if(!paintColor.IsEmpty)surface=null;
+   Color tint=active?mint:paintColor;
+   int ink=tint.GetBrightness()>.55?0x151619:0xffffff;
    var fcs=b.indices;
    for(int h=0;h<fcs.Length;h+=3){
     V p=pts[fcs[h]],q=pts[fcs[h+1]],t=pts[fcs[h+2]];
-    if((q.x-p.x)*(t.y-p.y)-(q.y-p.y)*(t.x-p.x)<0)Tri(p,q,t,active?null:xboxTexture,mint.ToArgb(),0,0,xboxWidth);
+    if((q.x-p.x)*(t.y-p.y)-(q.y-p.y)*(t.x-p.x)<0)Tri(p,q,t,active?null:surface,tint.ToArgb(),mark,ink,xboxWidth);
    }
   }
  }

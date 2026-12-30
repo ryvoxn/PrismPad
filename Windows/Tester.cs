@@ -457,7 +457,7 @@ partial class Prism {
   double t=Math.Min(1,(now-startTime)/650.0);view.tilt=tiltFrom+(tiltGoal-tiltFrom)*t*t*(3-2*t);view.rotation=from+(goal-from)*t*t*(3-2*t);
   SyncSlots(now);
   Target selected=this.selected!=null&&this.selected.sony?this.selected:known.Find(d=>d.sony);
-  view.carbon=UseCarbon(source.SelectedIndex,selected,view.studio);
+  view.carbon=view.studio?xboxStudio:UseCarbon(source.SelectedIndex,selected,view.studio);
   view.gameSir=!view.carbon&&selected!=null&&!selected.receiver&&selected.name.StartsWith("GameSir G7 Pro");
   view.empty=selected==null&&source.SelectedIndex==0;
   view.alternate=source.SelectedIndex>0||selected!=null&&!selected.sony;
@@ -481,8 +481,8 @@ partial class Prism {
    }
   }
   if(view.studio){
-    if(view.alternate)view.input=null;
-    view.empty=false;view.alternate=false;view.device="DualSense";view.connection=(Lang.T(339));view.live=false;view.light=view.studioLight;
+    if(view.alternate!=xboxStudio)view.input=null;
+    view.empty=false;view.alternate=xboxStudio;view.device=xboxStudio?"Xbox":"DualSense";view.connection=(Lang.T(339));view.live=false;view.light=view.studioLight;
    }else if(view.empty){view.device=(Lang.T(338));view.connection="";}
    if(WindowState!=FormWindowState.Minimized)view.Invalidate();
  }
