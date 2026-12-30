@@ -6,10 +6,11 @@ using System.Reflection;
 [assembly: AssemblyFileVersion(Prism.CurrentVersion+".0")]
 [assembly: AssemblyProduct("PrismPad")]
 partial class Prism {
- internal const string CurrentVersion="1.7.5";
+ internal const string CurrentVersion="1.7.6";
  // First group is the current release. The view owns the NEW markers.
  static readonly string[][] History={
-  new[]{CurrentVersion+"    Xbox",Lang.T(462)},
+  new[]{CurrentVersion+"    Xbox",Lang.T(464)},
+  new[]{"1.7.5    Xbox",Lang.T(462)},
   new[]{"1.7.4    Xbox",Lang.T(460)},
   new[]{"1.7.3    Xbox",Lang.T(459)},
   new[]{"1.7.2    "+Lang.T(457),Lang.T(458)},

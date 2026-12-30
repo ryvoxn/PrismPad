@@ -239,6 +239,14 @@ partial class Prism {
   foreach(var d in items)if(d.receiver)s+=d.name+("\n"+Lang.T(361)+"\n\n");
   accessoryInfo.Text=s==""?(Lang.T(362)):s;
  }
+ internal static readonly string[] XboxStyles={"Original","Carbon Black","Robot White","Shock Blue","Pulse Red","Electric Volt","Deep Pink","Velocity Green","Astral Purple","Sky Cipher","Fire Vapor","Arctic Camo"};
+ internal static Color[] XboxScheme(int index){
+  if(index==0)return new Color[7];
+  int[] fronts={0,0x25262a,0xf4f5f6,0x125ae8,0xe91529,0xd3fa25,0xef2183,0x169648,0x6632ae,0x43b8ff,0xe34828,0xdde5ea};
+  int[] backs={0,0x202125,0xf4f5f6,0xf5f5f6,0xf5f5f6,0xf5f5f6,0xf5f5f6,0xf5f5f6,0xf5f5f6,0x153765,0x6b2020,0x525a64};
+  Color dark=Color.FromArgb(25,26,29),accent=index==9?Color.Silver:index==10?Color.Maroon:index==11?Color.SlateGray:dark;
+  return new[]{Color.FromArgb(fronts[index]|unchecked((int)0xff000000)),Color.FromArgb(backs[index]|unchecked((int)0xff000000)),dark,accent,dark,accent,dark};
+ }
  bool xboxStudio;
  Panel xboxPanel=new Panel();
  void ChooseStudio(bool xbox){
@@ -269,6 +277,9 @@ partial class Prism {
   xp.Controls.Add(new Label{Text=Lang.T(372),Bounds=new Rectangle(22,66,450,36),ForeColor=Color.LightSteelBlue});
   var labels=new[]{Lang.T(374),Lang.T(375),Lang.T(378),"D-pad",Lang.T(382),Lang.T(37),Lang.T(461)};
   var xboxDefaults=new[]{Color.Red,Color.White,Color.FromArgb(26,26,26),Color.Black,Color.Black,Color.Black,Color.FromArgb(27,28,31)};
+  var schemes=new ComboBox{AccessibleName=Lang.T(463)};
+  List(schemes,177,232,293,XboxStyles);xp.Controls.Add(schemes);
+  xp.Controls.Add(new Label{Text=Lang.T(463),Bounds=new Rectangle(177,205,290,25),ForeColor=Color.LightSteelBlue});
   var sw=new Button[7];
   Action updateXbox=delegate{for(int i=0;i<7;i++){
    Color c=view.xboxPaint[i].IsEmpty?xboxDefaults[i]:view.xboxPaint[i];
@@ -278,11 +289,12 @@ partial class Prism {
    int index=i;
    sw[i]=ActionButton(labels[i],22+i%3*152,110+i/3*57,144,blue,delegate{
     using(var dlg=new ColorDialog{Color=sw[index].BackColor,FullOpen=true}){
-     if(dlg.ShowDialog(this)==DialogResult.OK){view.xboxPaint[index]=dlg.Color;updateXbox();}
+     if(dlg.ShowDialog(this)==DialogResult.OK){schemes.SelectedIndex=-1;view.xboxPaint[index]=dlg.Color;updateXbox();}
     }
    });sw[i].Height=48;xp.Controls.Add(sw[i]);
   }
   updateXbox();
+  schemes.SelectedIndexChanged+=delegate{if(schemes.SelectedIndex>=0){view.xboxPaint=XboxScheme(schemes.SelectedIndex);updateXbox();}};
   var xs=new ComboBox();List(xs,22,306,150,Lang.T(384),Lang.T(385),Lang.T(386),Lang.T(387));xp.Controls.Add(xs);
   var notice=new Label{Bounds=new Rectangle(22,435,440,70),ForeColor=Color.LightSteelBlue};xp.Controls.Add(notice);
   Action<bool> storeXbox=save=>{try{
@@ -290,13 +302,13 @@ partial class Prism {
    if(save)File.WriteAllLines(path,Array.ConvertAll(view.xboxPaint,c=>c.IsEmpty?"default":c.ToArgb().ToString()));
    else{
     var lines=File.ReadAllLines(path);if(lines.Length!=7)throw new InvalidDataException();
-    view.xboxPaint=Array.ConvertAll(lines,line=>line=="default"?Color.Empty:Color.FromArgb(int.Parse(line)));updateXbox();
+    schemes.SelectedIndex=-1;view.xboxPaint=Array.ConvertAll(lines,line=>line=="default"?Color.Empty:Color.FromArgb(int.Parse(line)));updateXbox();
    }
    notice.Text=xs.Text+" "+Lang.T(save?390:391);
   }catch{notice.Text=Lang.T(save?392:393);}};
   xp.Controls.Add(ActionButton(Lang.T(97),184,300,134,blue,delegate{storeXbox(true);}));
   xp.Controls.Add(ActionButton(Lang.T(98),328,300,136,blue,delegate{storeXbox(false);}));
-  xp.Controls.Add(ActionButton(Lang.T(394),22,366,210,blue,delegate{view.xboxPaint=new Color[7];updateXbox();notice.Text=Lang.T(395);}));
+  xp.Controls.Add(ActionButton(Lang.T(394),22,366,210,blue,delegate{schemes.SelectedIndex=0;view.xboxPaint=new Color[7];updateXbox();notice.Text=Lang.T(395);}));
   xp.Controls.Add(ActionButton(Lang.T(396),244,366,220,blue,delegate{from=view.rotation;goal=from+Math.PI;startTime=animation.ElapsedMilliseconds;}));
   settingsPanel.Controls.Add(nav);nav.BringToFront();
   Action<Panel,string,int,int> title=(p,s,y,size)=>p.Controls.Add(new Label{Text=s,Bounds=new Rectangle(22,y,456,39),Font=new Font("Segoe UI",size),ForeColor=Color.White});
