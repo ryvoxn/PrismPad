@@ -182,7 +182,7 @@ sealed partial class ModelView : Control {
   double a=x*co+z*si,b=z*co-x*si,d=b*ct-y*st,k=1950/(1950-d);
   return new V{x=(float)(420+a*k),y=(float)(260+(y*ct+b*st)*k),z=(float)(d+600),u=(float)(360+x),v=(float)(220+y),l=(float)brightness};
  }
- void Tri(V a,V b,V c,int[] tex,int color,int cap=0,int ink=0){
+ void Tri(V a,V b,V c,int[] tex,int color,int cap=0,int ink=0,int stride=TW){
   float bx=b.x-a.x,by=b.y-a.y,cx=c.x-a.x,cy=c.y-a.y,det=bx*cy-cx*by;
   if(Math.Abs(det)<.001)return;
   int left=Math.Max(0,(int)Math.Min(a.x,Math.Min(b.x,c.x))),right=Math.Min(W-1,(int)Math.Max(a.x,Math.Max(b.x,c.x)));
@@ -195,7 +195,7 @@ sealed partial class ModelView : Control {
     float w=1-u-v,z=a.z*w+b.z*u+c.z*v;int i=y*W+x;
     if(depth[i]>=z)continue;
     depth[i]=z;
-    int rgb=tex==null?color:tex[(int)(a.v*w+b.v*u+c.v*v)*TW+(int)(a.u*w+b.u*u+c.u*v)];
+    int rgb=tex==null?color:tex[(int)(a.v*w+b.v*u+c.v*v)*stride+(int)(a.u*w+b.u*u+c.u*v)];
     if(a.hue>0){
      float h=a.hue*w+b.hue*u+c.hue*v-1,gloss=a.shine*w+b.shine*u+c.shine*v;
      rgb=FinishPixel(a.finish,rgb,h,gloss,a.u*w+b.u*u+c.u*v,a.v*w+b.v*u+c.v*v);    }

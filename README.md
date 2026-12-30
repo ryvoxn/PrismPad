@@ -1,13 +1,13 @@
 # PrismPad
 
 ## [Windows](Windows)
-[Windows 1.7.2 executable](Windows/PrismPad.exe) for .NET Framework 4.8. Download the raw file and run in a writable folder. Unsigned. Build instructions in Windows/AGENTS.md. The included Dual.mesh is already prepared. Model and artwork redistribution rights have not been verified.
+[Windows 1.7.3 executable](Windows/PrismPad.exe) for .NET Framework 4.8. Download the raw file and run in a writable folder. Unsigned. Build instructions in Windows/AGENTS.md. The included Dual.mesh is already prepared. Model and artwork redistribution rights have not been verified.
 
 Open Stream, select a game and open the overlay. If upgrading, reselect the PrismPad Inputs window in OBS to pick up its distinct window class. Capture the PrismPad Inputs client area in OBS, with cursor and audio disabled. Use a green chroma key for green backgrounds. F10 pauses. All apps can reveal private typing. Use a specific game when possible. OBS scene collections and personal settings are excluded.
 
-### Windows 1.7.2
+### Windows 1.7.3
 
-Each active XInput slot gets one Series X model entry. Unused slots stay blank. Choose DualSense for Sony input. XInput identifies slots, so the model may differ from your physical controller. The 46-part Xbox mesh comes from the supplied Carbon-Smooth.glb.
+Each active XInput slot gets one Series X model entry. Unused slots stay blank. Choose DualSense for Sony input. XInput identifies slots, so the model may differ from your physical controller. The 147-part textured Xbox mesh comes from the supplied xbox.glb.
 
 Select Languages below the controller list. Search native names, codes and translated names from Unicode CLDR. English and Spanish work offline. For the extended list, keep the optional LanguageData directory beside the executable. See its README and licenses. Native names and aliases are limited to the available data.
 
