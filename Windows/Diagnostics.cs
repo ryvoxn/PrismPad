@@ -359,7 +359,7 @@ partial class Prism {
   diagnostics.Controls.Add(stickHint);
   diagnostics.VisibleChanged+=delegate{
    RestartCapture();
-   if(!diagnostics.Visible&&readerPad!=null&&readerPad.Bluetooth)StopWatching();
+   // Keep the shared reader alive for the model and overlay.
    if(diagnostics.Visible)nextRead=0;
   };
   deadzone.ValueChanged+=delegate{ShowReadings();};

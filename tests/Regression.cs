@@ -84,7 +84,7 @@ partial class Prism {
   var wired=Controllers.HardwareCode(@"HID\VID_054C&PID_0CE6&MI_03");
   Regression.Check(hardware.Groups[1].Value=="054C"&&hardware.Groups[2].Value=="0CE6"&&
     wired.Groups[1].Value=="054C"&&wired.Groups[2].Value=="0CE6","Bluetooth and USB device IDs");
-  Regression.Check(Pad.IsBluetoothInput(78,78)&&Pad.IsBluetoothInput(10,78)&&
+  Regression.Check(Pad.IsBluetoothInput(78,547)&&Pad.IsBluetoothInput(78,78)&&Pad.IsBluetoothInput(10,78)&&
     !Pad.IsBluetoothInput(64,63)&&!Pad.IsBluetoothInput(78,48),"transport capability filter");
 
   // Static, independent CRC vectors from zlib.crc32(header + first 74 bytes).
@@ -94,12 +94,16 @@ partial class Prism {
   new byte[]{0xe5,0xdc,0x33,0x6d}.CopyTo(full,74);
   var output=Pad.Report(78,2,System.Drawing.Color.FromArgb(13,27,42),false);
   Regression.Check(BitConverter.ToUInt32(output,74)==0xa9a5c98e,"unchanged lighting CRC");
+  var fx=Pad.TriggerReport(78,3,1,2,0,0);
+  Regression.Check(fx.Length==78&&fx[0]==49&&fx[1]==48&&fx[2]==16&&fx[3]==12&&fx[4]==0&&fx[13]==5&&fx[24]==33,"Bluetooth trigger-only fields");
+  var off=Pad.TriggerReport(78,4,0,0,0,0);
+  Regression.Check(off[13]==5&&off[24]==5,"Bluetooth restore");
   byte[] simple={1,255,0,128,129,8,0,0,17,88};
   byte[] data;int power;
   using(var compact=new Pad(10){track=true}){
    compact.Receive(simple,10);
    Regression.Check(compact.FreshReport(out data,out power)&&power==-1&&data[1]==255&&data[4]==129,"short Bluetooth input");
-   Regression.Check(data[5]==17&&data[6]==88,"short Bluetooth triggers");
+   Regression.Check(compact.buttons[8]==8&&compact.buttons.Length==11,"basic wireless buttons");Regression.Check(data[5]==17&&data[6]==88,"short Bluetooth triggers");
   }
   using(var bt=new Pad(78){track=true})
   using(var usb=new Pad{track=true}){
@@ -120,7 +124,7 @@ partial class Prism {
     sticks.Right.Current.X==0&&sticks.Right.Current.RawY==129,"padded basic report");
    centerTest.PerformClick();
    bt.Receive(simple,10);
-   bt.Receive(full,78);full[2]=127;full[6]=0;
+   bt.Receive(full,78);Regression.Check(bt.buttons[8]==0&&bt.buttons[5]==93,"extended wireless buttons");full[2]=127;full[6]=0;
    UpdateDiagnostics(40,0,new XState(),false,bt);
    Regression.Check(sticks.Left.Current.RawX==7&&sticks.Left.Current.RawY==253&&sticks.Right.Current.RawX==131&&
     sticks.Right.Current.RawY==20&&sticks.Left.RestSamples==2,"extended offset, snapshot and drift");
@@ -132,7 +136,7 @@ partial class Prism {
    Regression.Check(sticks.Left.RestSamples==2&&sticks.Left.Samples==3,"corrupt data never refreshes measurements");
    bt.Receive(simple,10);UpdateDiagnostics(80,0,new XState(),false,bt);
    Regression.Check(sticks.RT.Peak==201&&sticks.RT.Current==88&&sticks.Left.MinX<-.9&&sticks.Left.MaxX==1,"Bluetooth extrema survive release");
-   Regression.Check(bt.buttons==null&&bt.sample==-1&&bt.jack==-1&&!bt.TakeMicPress(),"Bluetooth limited to diagnostics");
+   Regression.Check(bt.buttons!=null&&bt.buttons[8]==8&&bt.sample==-1&&bt.jack==-1&&!bt.TakeMicPress(),"Bluetooth buttons without USB actions");
    Regression.Check(!bt.FreshReportAt(unchecked(Environment.TickCount+1000),out data,out power),"Bluetooth timeout");
    StartHid(bt);
    full[2]=7;full[6]=93;
@@ -162,7 +166,7 @@ partial class Prism {
    readerPad=bt;StartHid(bt);bt.Receive(simple,10);
    UpdateDiagnostics(280,0,new XState(),false,bt);
    tabs.SelectedIndex=0;
-   Regression.Check(!sticks.Live&&readerPad==null&&!bt.FreshReport(out data,out power),"close Bluetooth reader when hidden");
+   Regression.Check(!sticks.Live&&readerPad==bt&&bt.FreshReport(out data,out power),"shared Bluetooth reader stays active");StopWatching();
   }
  }
  void VerifyTiming(){

@@ -519,27 +519,27 @@ partial class Prism {
    view.empty=view.input==null;view.connection=view.input==null?(Lang.T(333)):(Lang.T(334));
   }else{
    string id=selected!=null&&selected.sony?selected.id:null;
-   bool allowWireless=diagnostics.Visible&&WindowState!=FormWindowState.Minimized;
-   if(id!=watching||readerPad!=null&&readerPad.Bluetooth&&!allowWireless)StopWatching();
+   bool collectDiagnostics=diagnostics.Visible&&WindowState!=FormWindowState.Minimized;
+   if(id!=watching)StopWatching();
    else if(readerPad!=null&&readerPad.lost){
     // Back off if a paired device remains enumerated but cannot be read.
     StopWatching();watching=id;nextRead=now+1000;
    }
    if(id!=null&&readerPad==null&&now>=nextRead){
     watching=id;nextRead=now+2400;readerPad=Pad.Find(true,id);
-    if(readerPad==null&&allowWireless)readerPad=Pad.FindBluetoothInput(id);
+    if(readerPad==null)readerPad=Pad.FindBluetoothInput(id);
     if(readerPad!=null){
      readerPad.track=true;
-     if(allowWireless)StartHid(readerPad);
+     if(collectDiagnostics)StartHid(readerPad);
      readerPad.Listen();
     }
    }
    view.device=selected==null?(Lang.T(335)):selected.name;
    view.input=readerPad==null?null:readerPad.buttons;
    UpdateDiagnostics(now,0,new XState(),false,readerPad);
-   view.connection=readerPad!=null&&readerPad.Bluetooth?Lang.T(492):
+   view.connection=readerPad!=null&&readerPad.Bluetooth?(view.input==null?Lang.T(493):Lang.T(492)):
     view.input!=null?(Lang.T(336)):id!=null?(Lang.T(337)):(Lang.T(338));
-   if(view.input!=null)RefreshMute(now,selected);else view.yellow=false;
+   if(view.input!=null&&!readerPad.Bluetooth)RefreshMute(now,selected);else view.yellow=false;
    if(id!=null&&lights.ContainsKey(id)){
     Light l=lights[id];view.live=l.handle!=null;view.light=view.live?l.last:selected==this.selected?current:l.style.color;
    }

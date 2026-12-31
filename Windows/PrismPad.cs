@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Drawing;
 using System.Windows.Forms;
@@ -91,7 +91,7 @@ class Pad : IDisposable {
  [DllImport("hid.dll")] static extern int HidP_GetCaps(IntPtr data,[Out] ushort[] caps);
  [DllImport("kernel32.dll")] static extern bool WriteFile(SafeFileHandle h,byte[] data,int size,out int written,IntPtr ov);
  SafeFileHandle file;
- int length,seq;
+ int length,seq,outputCapacity;
  readonly int inputLength;
  public Pad():this(64){}
  internal Pad(int reportLength){inputLength=reportLength;}
@@ -110,16 +110,16 @@ class Pad : IDisposable {
    if(axesOffset==0){
     Data=new byte[11];Array.Copy(report,Data,Data.Length);
    }else{
-    // Keep Bluetooth axes separate from USB buttons and overlay input.
-    Data=new byte[7];Data[0]=report[0];Array.Copy(report,axesOffset,Data,1,4);
+    // Normalize basic and extended wireless reports for the model and overlay.
+    Data=new byte[11];Data[0]=report[0];Array.Copy(report,axesOffset,Data,1,4);
     // Basic Bluetooth puts three button bytes before L2/R2.
-    Array.Copy(report,axesOffset==1?8:6,Data,5,2);
+    Array.Copy(report,axesOffset==1?8:6,Data,5,2);Array.Copy(report,axesOffset==1?5:9,Data,8,3);Data[10]&=3;
    }
   }
  }
  volatile ReportSnapshot latest;
  internal volatile InputCapture Capture;
- public byte[] buttons {get{var report=latest;return Bluetooth||report==null?null:report.Data;}}
+ public byte[] buttons {get{var report=latest;return report==null||lost||closing||(Bluetooth&&unchecked(Environment.TickCount-report.Tick)>500)?null:report.Data;}}
  public bool FreshReport(out byte[] data,out int power){
   return FreshReportAt(Environment.TickCount,out data,out power);
  }
@@ -204,13 +204,21 @@ class Pad : IDisposable {
   byte[] b=new byte[size];b[0]=2;b[1]=12;
   Feedback(b,11,right,rs);Feedback(b,22,left,ls);return b;
  }
+ internal static byte[] TriggerReport(int size,int sequence,int left,int ls,int right,int rs){
+  if(size!=78)return Effects(size,left,ls,right,rs);
+  // Same DualSense common payload as USB. Enable only the two trigger fields.
+  byte[] payload=Effects(48,left,ls,right,rs);
+  byte[] b=new byte[78];b[0]=0x31;b[1]=(byte)((sequence&15)<<4);b[2]=0x10;
+  Array.Copy(payload,1,b,3,47);
+  BitConverter.GetBytes(BluetoothCrc(0xa2,b)).CopyTo(b,74);
+  return b;
+ }
  public bool Trigger(int left,int ls,int right,int rs){
-  if(Bluetooth)return false;
-  byte[] b=Effects(length,left,ls,right,rs);int n;
-  return WriteFile(file,b,length,out n,IntPtr.Zero)&&n==length;
+  if(Bluetooth&&outputCapacity==0)return false;
+  return WriteOutput(TriggerReport(length,seq++,left,ls,right,rs));
  }
  internal static bool IsBluetoothInput(int input,int output){
-  return (input==78||input==10)&&output==78;
+  return (input==78||input==10)&&(output==78||output==547);
  }
  public static Pad Find(bool wired,string target){
   return OpenTarget(target,wired?Access.Usb:Access.Output);
@@ -236,7 +244,7 @@ class Pad : IDisposable {
    if(!path.StartsWith(@"\\?\hid#")||!path.Contains("054c")||!path.Contains("0ce6"))continue;
    string[] pieces=path.Substring(4).Split('#');
    if(pieces.Length!=4||!string.Equals(string.Join("\\",pieces,0,3),target,StringComparison.OrdinalIgnoreCase))continue;
-   // Query-only access for Bluetooth Diagnostics. Listen opens the read handle.
+   // Query-only access for Bluetooth input. Listen opens the read handle.
    SafeFileHandle h=CreateFile(path,access==Access.BluetoothInput?0u:0x40000000u,3,IntPtr.Zero,3,0,IntPtr.Zero);
    if(h.IsInvalid){h.Dispose();continue;}
    byte[] a=new byte[12];a[0]=12;
@@ -247,7 +255,10 @@ class Pad : IDisposable {
      if(HidP_GetCaps(p,c)==0x110000&&c[0]==5&&c[1]==1){
       if(access==Access.BluetoothInput){
        if(IsBluetoothInput(c[2],c[3]))return new Pad(c[2]){devicePath=path,file=h,length=c[3]};
-      }else if((access==Access.Output||(c[3]!=78&&c[2]==64))&&(c[3]==48||c[3]==63||c[3]==78))
+      }else if(access==Access.Output&&IsBluetoothInput(c[2],c[3])){
+       // HID caps list the longest output, but light report 0x31 is always 78 bytes.
+       return new Pad(c[2]){devicePath=path,file=h,length=78,outputCapacity=c[3]};
+      }else if(c[2]==64&&(c[3]==48||c[3]==63))
        return new Pad{devicePath=path,file=h,length=c[3]};
      }
     }finally{HidD_FreePreparsedData(p);}
@@ -287,7 +298,11 @@ class Pad : IDisposable {
   int n;return WriteFile(file,b,length,out n,IntPtr.Zero)&&n==length;
  }
  public bool Send(Color color,bool setup){
-  byte[] b=Report(length,seq++,color,setup);int n;
+  return WriteOutput(Report(length,seq++,color,setup));
+ }
+ bool WriteOutput(byte[] b){int n;
+  // Windows HID requires an OutputReportByteLength buffer. CRC covers only report 0x31.
+  if(outputCapacity>b.Length)Array.Resize(ref b,outputCapacity);
   return WriteFile(file,b,b.Length,out n,IntPtr.Zero)&&n==b.Length;
  }
 }
@@ -481,8 +496,8 @@ partial class Prism : Form {
   active=false;return ok;
  }
  void Connect(){
-  bool released=Release();usb=selected!=null&&selected.sony?Pad.Find(true,selected.id):null;
-  if(usb!=null)usb.Listen();
+  bool released=Release();usb=selected!=null&&selected.sony?Pad.Find(false,selected.id):null;
+  if(usb!=null&&!usb.Bluetooth)usb.Listen();
   info.Text=!released?(Lang.T(77)):usb==null?(Lang.T(78)):(Lang.T(79));
  }
  void SetEffect(bool clear){
@@ -496,7 +511,12 @@ partial class Prism : Form {
  }
  void MonitorInput(){
   if(usb!=null&&usb.lost){Release();info.Text=(Lang.T(84));}
-  int v=usb==null?-1:usb.sample;UpdateTest(v);
+  int v=usb==null?-1:usb.sample;
+  if(usb!=null&&usb.Bluetooth&&selected!=null&&selected.id==watching&&readerPad!=null&&readerPad.Bluetooth){
+   byte[] snapshot=readerPad.buttons;
+   if(snapshot!=null)v=snapshot[5]+256*snapshot[6];
+  }
+  UpdateTest(v);
   for(int j=0;j<2;j++){
    int raw=v<0?0:(v>>(8*j))&255;
    bars[j].Value=raw;

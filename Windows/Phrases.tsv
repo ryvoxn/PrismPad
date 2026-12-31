@@ -8,16 +8,16 @@
 28	USB / link type uncertain	USB / enlace incierto
 37	Triggers	Gatillos
 38	Hair trigger test	Prueba rápida
-39	USB preview only. No output is sent to games.	Solo vista USB. No se envían datos a los juegos.
+39	Preview only. No output is sent to games.	Vista previa. No se envían datos al juego.
 40	Enable live test	Activar prueba
 41	Press at (1-255)	Umbral (1-255)
 42	Release margin (0-10)	Margen (0-10)
 43	1 is the smallest measurable pull. Raise it if idle input flickers.	1 es el mínimo. Súbelo si la señal fluctúa en reposo.
 44	A margin of 2 at press 5 holds until input falls below 3.	Con margen 2 y umbral 5, se suelta por debajo de 3.
 45	Zero always releases. Resistance is set on the Triggers tab.	Cero siempre suelta. Ajusta la resistencia en Gatillos.
-46	Reconnect USB	Reconectar USB
+46	Reconnect	Reconectar
 47	Test off	Prueba inactiva
-48	Waiting for USB	Esperando USB
+48	Waiting for input	Esperando entrada
 49	Raw	Valor
 50	/ 255 Simulated	/ 255      Simulado
 51	Devices	Dispositivos
@@ -43,15 +43,15 @@
 73	Lower zones start earlier. Preview % only controls the meter.	Una zona baja actúa antes. El % solo afecta al medidor.
 74	Apply resistance	Aplicar resistencia
 75	Restore both / Off	Restaurar / Apagar
-76	USB required	Requiere USB
+76	DualSense required	Se necesita DualSense
 77	Reset failed. Reconnect and press Restore.	Error al restaurar. Reconecta y pulsa Restaurar.
-78	Connect via USB and press Reconnect USB.	Conecta por USB y pulsa Reconectar USB.
-79	USB connected. Choose force 1-4 and apply.	USB conectado. Elige fuerza de 1 a 4 y aplica.
+78	Connect a DualSense and press Reconnect.	Conecta un DualSense y pulsa Reconectar.
+79	DualSense connected. Choose force 1-4 and apply.	DualSense conectado. Elige fuerza 1-4 y aplica.
 80	Applied L2 force	Aplicado    Fuerza L2
 81	R2 force	Fuerza R2
 82	Both effects off	Ambos efectos apagados
 83	Write failed. Reconnect and press Restore.	Error de envío. Reconecta y pulsa Restaurar.
-84	USB input lost. Reconnect and press Restore.	Sin señal USB. Reconecta y pulsa Restaurar.
+84	Input lost. Reconnect and press Restore.	Sin entrada. Reconecta y pulsa Restaurar.
 85	Preview active	Vista activa
 86	Below threshold	Bajo el umbral
 88	Checking controllers...	Buscando mandos...
@@ -164,10 +164,10 @@
 226	About	Información
 228	Customize your DualSense light bar, adjust USB audio and test controller triggers on Windows.	Personaliza la luz de DualSense, ajusta el audio USB y prueba los gatillos en Windows.
 229	Device support	Compatibilidad
-230	DualSense USB / Solid, Rainbow and Breathe lighting. Save four profiles per recognized controller.	DualSense USB   /   Luz fija, arcoíris y pulso. Cuatro perfiles por mando reconocido.
+230	DualSense USB and Bluetooth / Solid, Rainbow and Breathe lighting. Four profiles per device.	DualSense USB y Bluetooth / Luz fija, arcoíris y pulso. Cuatro perfiles por dispositivo.
 231	Triggers / USB only. Resistance changes feel. The hair trigger test only simulates input and never remaps games.	Gatillos   /   Solo USB. La resistencia cambia el tacto. La prueba simula la entrada sin modificar los juegos.
 232	Audio / USB only. Select the controller output in your app. Headsets share controller volume settings.	Audio   /   Solo USB. Elige la salida del mando en la app. Los auriculares comparten el volumen del mando.
-233	Bluetooth / DualSense lighting is untested. Wireless presets may be separate.	Bluetooth   /   Luz de DualSense sin probar. Puede usar perfiles distintos.
+233	Bluetooth / Wireless presets may be separate. Microphone controls require USB.	Bluetooth / Los perfiles pueden ser distintos. El micrófono requiere USB.
 234	GameSir G7 Pro / Try an XInput slot for the display. No LED control. XInput slots do not select a settings target.	GameSir G7 Pro   /   Prueba XInput para visualizarlo. Sin control LED. XInput no elige el mando que se configura.
 235	Release history	Historial de versiones
 236	NEW -	NUEVO -
@@ -249,7 +249,7 @@
 334	Live input / Display only / Settings follow Lighting	Señal en vivo   /   Solo vista   /   Configura en Luces
 335	Controller tester	Prueba de mando
 336	USB / Live input	USB   /   En directo
-337	Connect via USB for live input	Conecta por USB para probar
+337	Waiting for USB or Bluetooth input	Esperando entrada USB o Bluetooth
 338	Connect a controller	Conecta un mando
 339	Design preview	Vista del diseño
 341	Choose your style	Elige tu estilo
@@ -391,11 +391,11 @@
 489	DualSense Bluetooth diagnostics	Diagnóstico DualSense Bluetooth
 490	Stick tests now read basic and extended Bluetooth reports. Added tests for report validation and switching connections.	Las pruebas de palancas leen informes Bluetooth básicos y ampliados. Se comprueban los datos y los cambios de conexión.
 491	Diagnostics / DualSense USB, Bluetooth preview and XInput. Bluetooth stick input is read-only and untested on hardware.	Diagnóstico / DualSense USB, Bluetooth en pruebas y XInput. Lectura Bluetooth sin pruebas físicas.
-492	Bluetooth / Diagnostics only	Bluetooth / Solo diagnóstico
+492	Bluetooth / Live input	Bluetooth / En directo
 493	Select an XInput slot or connect a DualSense by USB or Bluetooth. Waiting for a valid report.	Elige una entrada XInput o conecta un DualSense por USB o Bluetooth. Esperando un informe válido.
 494	Input timing	Tiempos de entrada
 495	Diagnostics shows frequency, mean and range of intervals, jitter and a live interval graph.	Diagnóstico muestra frecuencia, media y rango de intervalos, variación y una gráfica en vivo.
-496	Diagnostics / Stick tests and timing for DualSense USB and Bluetooth (read-only Bluetooth preview, untested on hardware). XInput measures software polls only.	Diagnóstico / Palancas y tiempos de DualSense USB y Bluetooth (vista previa Bluetooth de solo lectura sin pruebas físicas). XInput mide solo consultas del programa.
+496	Diagnostics / USB and Bluetooth input timing. XInput measures software polls only.	Diagnóstico / Tiempos USB y Bluetooth. XInput solo mide consultas.
 497	HID reports	Informes HID
 498	XInput software polls	Sondeo por software XInput
 499	Mean	Media
@@ -440,6 +440,7 @@
 538	Live trigger bars, a two-second rest test, peak travel and separate visual deadzones and activation thresholds for each trigger.	Barras en vivo, prueba de reposo de dos segundos, recorrido máximo, zonas muertas visuales y umbrales independientes por gatillo.
 539	Trigger diagnostics / Read-only analog travel on DualSense USB, Bluetooth preview and XInput. Visual settings never change game input.	Diagnóstico de gatillos / Recorrido analógico de solo lectura en DualSense USB, Bluetooth en pruebas y XInput. Los ajustes visuales no cambian la entrada del juego.
 540	Customize DualSense lighting and USB audio. Test sticks and analog triggers and check timing and battery on Windows.	Personaliza la luz y el audio USB de DualSense. Prueba palancas y gatillos analógicos y revisa tiempos y batería en Windows.
-541	USB trigger controls / Resistance changes trigger feel. The hair trigger test simulates activation without remapping games.	Controles de gatillo USB / La resistencia cambia el tacto. La prueba de gatillo rápido simula la activación sin reasignar controles del juego.
+541	USB and Bluetooth / Trigger resistance changes feel. Hair trigger preview never remaps games.	USB y Bluetooth / La resistencia cambia el tacto. La prueba no modifica juegos.
 542	Brief input peaks	Picos breves de entrada
 543	Diagnostics keeps stick and trigger extremes from every valid report or successful XInput poll, even between screen updates.	Diagnóstico conserva los extremos de palancas y gatillos de cada informe válido o consulta XInput correcta, incluso entre actualizaciones de pantalla.
+544	Bluetooth DualSense input in the tester and overlay, plus lighting, trigger meters and optional resistance.	DualSense Bluetooth en la prueba y superposición, con luces, medidores y resistencia opcional.
