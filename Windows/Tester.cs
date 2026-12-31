@@ -199,7 +199,7 @@ sealed partial class ModelView : Control {
     if(a.hue>0){
      float h=a.hue*w+b.hue*u+c.hue*v-1,gloss=a.shine*w+b.shine*u+c.shine*v;
      rgb=FinishPixel(a.finish,rgb,h,gloss,a.u*w+b.u*u+c.u*v,a.v*w+b.v*u+c.v*v);    }
-    if(cap!=0&&Mark(cap,a.u*w+b.u*u+c.u*v,a.v*w+b.v*u+c.v*v))rgb=ink;
+    if(cap==-4)rgb=TouchPixel(a.u*w+b.u*u+c.u*v,a.v*w+b.v*u+c.v*v,rgb);else if(cap!=0&&Mark(cap,a.u*w+b.u*u+c.u*v,a.v*w+b.v*u+c.v*v))rgb=ink;
     int l=(int)(255*(a.l*w+b.l*u+c.l*v));
     pixels[i]=unchecked((int)0xff000000)|((((rgb&0xff00ff)*l)>>8)&0xff00ff)|((((rgb&0xff00)*l)>>8)&0xff00);
    }
@@ -537,7 +537,7 @@ partial class Prism {
    view.device=selected==null?(Lang.T(335)):selected.name;
    view.input=readerPad==null?null:readerPad.buttons;
    UpdateDiagnostics(now,0,new XState(),false,readerPad);
-   view.connection=readerPad!=null&&readerPad.Bluetooth?(view.input==null?Lang.T(493):Lang.T(492)):
+   view.connection=readerPad!=null&&readerPad.Bluetooth?(view.input==null?Lang.T(493):view.input.Length==11?Lang.T(547):Lang.T(492)):
     view.input!=null?(Lang.T(336)):id!=null?(Lang.T(337)):(Lang.T(338));
    if(view.input!=null&&!readerPad.Bluetooth)RefreshMute(now,selected);else view.yellow=false;
    if(id!=null&&lights.ContainsKey(id)){

@@ -108,14 +108,25 @@ class Pad : IDisposable {
    // DualSense status[0] follows 52 payload bytes. Basic Bluetooth has no status.
    Power=axesOffset==1?-1:report[axesOffset==0?53:54];
    if(axesOffset==0){
-    Data=new byte[11];Array.Copy(report,Data,Data.Length);
+    Data=new byte[19];Array.Copy(report,Data,11);
    }else{
     // Normalize basic and extended wireless reports for the model and overlay.
-    Data=new byte[11];Data[0]=report[0];Array.Copy(report,axesOffset,Data,1,4);
+    Data=new byte[axesOffset==1?11:19];Data[0]=report[0];Array.Copy(report,axesOffset,Data,1,4);
     // Basic Bluetooth puts three button bytes before L2/R2.
     Array.Copy(report,axesOffset==1?8:6,Data,5,2);Array.Copy(report,axesOffset==1?5:9,Data,8,3);Data[10]&=3;
    }
+   // Two packed 4-byte contacts at common payload offset 32.
+   if(axesOffset!=1)Array.Copy(report,axesOffset==0?33:34,Data,11,8);
   }
+ }
+ internal static bool Contact(byte[] frame,int index,out int x,out int y){
+  x=y=0;
+  if(frame==null||frame.Length<19||(uint)index>1)return false;
+  int p=11+4*index;
+  if((frame[p]&128)!=0)return false;
+  x=frame[p+1]|((frame[p+2]&15)<<8);
+  y=(frame[p+2]>>4)|(frame[p+3]<<4);
+  return x<1920&&y<1080;
  }
  volatile ReportSnapshot latest;
  internal volatile InputCapture Capture;

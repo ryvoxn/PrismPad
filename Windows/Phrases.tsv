@@ -444,3 +444,6 @@
 542	Brief input peaks	Picos breves de entrada
 543	Diagnostics keeps stick and trigger extremes from every valid report or successful XInput poll, even between screen updates.	Diagnóstico conserva los extremos de palancas y gatillos de cada informe válido o consulta XInput correcta, incluso entre actualizaciones de pantalla.
 544	Bluetooth DualSense input in the tester and overlay, plus lighting, trigger meters and optional resistance.	DualSense Bluetooth en la prueba y superposición, con luces, medidores y resistencia opcional.
+545	Touchpad	Panel táctil
+546	Two dots follow your fingers on the DualSense model over USB or extended Bluetooth. Basic Bluetooth has no touch data.	Dos puntos siguen tus dedos en el DualSense por USB o Bluetooth ampliado. Bluetooth básico no envía datos táctiles.
+547	Bluetooth basic / Apply live for touchpad	Bluetooth básico / Aplica la luz para activar el panel

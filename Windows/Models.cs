@@ -156,12 +156,39 @@ sealed partial class ModelView {
   bumper=Ink(39,35,63);studioLight=Ink(117,119,255);
  }
  int renderKey;bool rendered;
+ readonly PointF[] contacts=new PointF[2];
+ int contactMask;
+ void PositionContacts(){
+  contactMask=0;
+  if(alternate||carbon)return;
+  for(int i=0;i<2;i++){
+   int x,y;if(!Pad.Contact(data,i,out x,out y))continue;
+   float fy=y/1079f;
+   contacts[i]=new PointF(360+(2*x/1919f-1)*(110-15*fy),220-189+100*fy);
+   contactMask|=1<<i;
+  }
+ }
+ int TouchPixel(float u,float v,int color){
+  for(int i=0;i<2;i++){
+   if((contactMask&(1<<i))==0)continue;
+   float x=u-contacts[i].X,y=v-contacts[i].Y,d=x*x+y*y;
+   if(d<49)return i==0?0x38ffca:0xffbe46;
+   if(d<81)return 0xffffff;
+   if(d<121)return 0x101426;
+  }
+  return color;
+ }
  bool NeedsFrame(){
+  PositionContacts();
   int key=rotation.GetHashCode()^tilt.GetHashCode()*31;
   key=key*17+(alternate?1:0)+(gameSir?2:0)+(yellow?4:0);
   key=key*31+(carbon?1:0);key=key*31+light.ToArgb();key=key*31+bumper.ToArgb();
   foreach(var c in paint)key=key*31+c.ToArgb();
   for(int i=1;i<=10;i++)if(i!=7)key=key*31+data[i];
+  key=key*31+contactMask;
+  for(int i=0;i<2;i++)if((contactMask&(1<<i))!=0){
+   key=key*31+(int)(contacts[i].X*4);key=key*31+(int)(contacts[i].Y*4);
+  }
   if(rendered&&key==renderKey)return false;renderKey=key;rendered=true;return true;
  } void DualMesh(){
   if(parts.Count==0)LoadDual();
@@ -226,7 +253,7 @@ sealed partial class ModelView {
      int j=f[h+1]*6,k=f[h+2]*6;
      q.u=raw[j]-b.cx;q.v=raw[j+1]-b.cy;t.u=raw[k]-b.cx;t.v=raw[k+1]-b.cy;
      Tri(p,q,t,null,active?mint.ToArgb():c.ToArgb(),id,ink);
-    }else Tri(p,q,t,null,active?mint.ToArgb():c.ToArgb());
+    }else Tri(p,q,t,null,active?mint.ToArgb():c.ToArgb(),id==17&&contactMask!=0?-4:0);
    }
   }
  }

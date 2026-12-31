@@ -333,6 +333,16 @@ partial class Prism {
   Regression.Check(!sticks.Live,"hidden tab");
   tabs.SelectedTab=diagnostics;
   VerifyBluetooth();
+  using(var touch=new Pad{track=true}){
+   byte[] r=new byte[64];r[0]=1;r[33]=3;r[34]=127;r[35]=119;r[36]=67;r[37]=128;
+   touch.Receive(r,64);int x,y;
+   Regression.Check(Pad.Contact(touch.buttons,0,out x,out y)&&x==1919&&y==1079,"touch bottom right");
+   Regression.Check(!Pad.Contact(touch.buttons,1,out x,out y),"lifted second finger");
+   r[37]=4;r[33]=128;touch.Receive(r,64);
+   Regression.Check(!Pad.Contact(touch.buttons,0,out x,out y)&&Pad.Contact(touch.buttons,1,out x,out y)&&x==0&&y==0,"second finger top left");
+   r[38]=255;r[39]=255;touch.Receive(r,64);
+   Regression.Check(!Pad.Contact(touch.buttons,1,out x,out y)&&!Pad.Contact(new byte[11],0,out x,out y),"invalid or basic touch");
+  }
  }
  internal static void VerifyUI(){
   VerifyMath();
