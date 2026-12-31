@@ -365,3 +365,81 @@
 463	Xbox color presets	Colores de Xbox
 464	11 Xbox-inspired solid color palettes plus Original. ABXY stays unchanged.	11 paletas de colores sólidos inspiradas en Xbox y Original. ABXY no cambia.
 465	Overlay mode changes apply immediately. Held keys keep the keyboard visible in Auto. All apps follows focus across monitors when enabled.	El visor cambia de modo al instante. Las teclas pulsadas mantienen el teclado visible en Auto. Todas las apps sigue el foco entre pantallas.
+466	Input privacy and reliability	Privacidad y fiabilidad
+467	F10 pauses every overlay mode even outside the game. Switching sources clears input. Lighting slots work across languages.	F10 pausa todos los modos incluso fuera del juego. Cambiar de fuente borra las entradas. Los perfiles funcionan entre idiomas.
+468	Diagnostics report failures. Added build and regression checks, asset review and Android preview input fixes.	Los diagnósticos indican fallos. Nuevas pruebas de compilación y regresión, revisión de recursos y correcciones en Android.
+469	Diagnostics	Diagnóstico
+470	Waiting for input	Esperando datos
+471	Drift	Desvío
+472	Circle	Círculo
+473	Left stick	Palanca izquierda
+474	Right stick	Palanca derecha
+475	Deadzone (%) · display only	Zona muerta (%) · solo visual
+476	Test center · 2 s	Probar centro · 2 s
+477	Test circle	Probar círculo
+478	Stop circle	Detener
+479	Reset	Reiniciar
+480	Select a connected XInput slot or connect a DualSense by USB. No readings are simulated.	Elige una entrada XInput o conecta un DualSense por USB. No se simulan datos.
+481	Release both sticks for two seconds. Drift shows mean and peak distance from center.	Suelta ambas palancas dos segundos. Se mide la distancia media y máxima al centro.
+482	Rotate each stick slowly at full travel. Cover all 36 sectors for mean radial error. Stop to freeze the results.	Gira cada palanca al máximo. Cubre 36 sectores para ver el error radial medio. Pulsa Detener para fijar los datos.
+483	Release sticks for the center test. Drift is mean / peak. Amber means the mean exceeds the deadzone. Rows show X and Y ranges.	Suelta las palancas al probar el centro. Desvío medio / máximo. Ámbar si la media supera la zona. Rangos X e Y por fila.
+484	Raw counts · travel % (+Y up)	Valores · recorrido % (+Y arriba)
+485	Live stick position, axis ranges, center drift and circularity for USB DualSense and XInput.	Posición, rangos, desvío y circularidad de ambas palancas para DualSense USB y XInput.
+486	Adjust the visible deadzone without changing input. Regression tests cover both sources.	Ajusta la zona muerta visual sin modificar la entrada. Pruebas para ambas fuentes.
+487	Diagnostics / Samples the selected input locally. Switching sources clears readings. Bluetooth DualSense reports are unsupported.	Diagnóstico / Muestras locales de la entrada elegida. Cambiar de fuente borra los datos. DualSense por Bluetooth no es compatible.
+488	Radial error	Error radial
+489	DualSense Bluetooth diagnostics	Diagnóstico DualSense Bluetooth
+490	Stick tests now read basic and extended Bluetooth reports. Added tests for report validation and switching connections.	Las pruebas de palancas leen informes Bluetooth básicos y ampliados. Se comprueban los datos y los cambios de conexión.
+491	Diagnostics / DualSense USB, Bluetooth preview and XInput. Bluetooth stick input is read-only and untested on hardware.	Diagnóstico / DualSense USB, Bluetooth en pruebas y XInput. Lectura Bluetooth sin pruebas físicas.
+492	Bluetooth / Diagnostics only	Bluetooth / Solo diagnóstico
+493	Select an XInput slot or connect a DualSense by USB or Bluetooth. Waiting for a valid report.	Elige una entrada XInput o conecta un DualSense por USB o Bluetooth. Esperando un informe válido.
+494	Input timing	Tiempos de entrada
+495	Diagnostics shows frequency, mean and range of intervals, jitter and a live interval graph.	Diagnóstico muestra frecuencia, media y rango de intervalos, variación y una gráfica en vivo.
+496	Diagnostics / Stick tests and timing for DualSense USB and Bluetooth (read-only Bluetooth preview, untested on hardware). XInput measures software polls only.	Diagnóstico / Palancas y tiempos de DualSense USB y Bluetooth (vista previa Bluetooth de solo lectura sin pruebas físicas). XInput mide solo consultas del programa.
+497	HID reports	Informes HID
+498	XInput software polls	Sondeo por software XInput
+499	Mean	Media
+500	Jitter	Variación
+501	Customize DualSense lighting, adjust USB audio and test triggers, sticks and input timing on Windows.	Personaliza la luz de DualSense, ajusta el audio USB y prueba gatillos, palancas y tiempos de entrada en Windows.
+502	Min / Max	Mín / Máx
+503	Controller power	Energía del mando
+504	Diagnostics shows the connection, battery level and charging state when reported.	Diagnóstico muestra la conexión, el nivel de batería y el estado de carga cuando están disponibles.
+505	Battery	Batería
+506	Unavailable	No disponible
+507	Discharging	Descargando
+508	Charging	Cargando
+509	Fully charged	Carga completa
+510	Voltage or temperature out of range	Voltaje o temperatura fuera de rango
+511	Temperature error	Error de temperatura
+512	Charging error	Error de carga
+513	Charge status unavailable	Carga sin datos
+514	No battery reported	Sin batería según XInput
+515	Empty	Agotada
+516	Low	Baja
+517	Medium	Media
+518	Full	Llena
+519	Alkaline	Alcalina
+520	Wireless	Inalámbrico
+521	Wired	Por cable
+522	Link unknown	Conexión sin datos
+523	Customize DualSense lighting, adjust USB audio and check triggers, sticks, timing and battery on Windows.	Personaliza la luz de DualSense, ajusta el audio USB y revisa gatillos, palancas, tiempos y batería en Windows.
+524	Power / DualSense USB and extended Bluetooth reports show charge bands and status. Basic Bluetooth has no power data. XInput can show battery type and level only.	Energía / DualSense USB y Bluetooth ampliado muestran intervalos y estado de carga. Bluetooth básico no incluye estos datos. XInput puede indicar tipo y nivel de batería.
+525	Analog triggers	Gatillos analógicos
+526	Back to sticks	Volver a palancas
+527	Rest mean	Media en reposo
+528	Max travel	Recorrido máx.
+529	Deadzone (%)	Zona muerta (%)
+530	Activation (%)	Activación (%)
+531	Active	Activo
+532	Below threshold	Bajo el umbral
+533	Display only	Solo visual
+534	Visual deadzone (%)	Zona muerta visual (%)
+535	Test trigger rest · 2 s	Probar reposo de gatillos · 2 s
+536	Release both triggers for two seconds. Keep your fingers off them until the test finishes.	Suelta ambos gatillos durante dos segundos. No los toques hasta que termine la prueba.
+537	Amber marks the visual deadzone and warns if the rest mean exceeds it. The white line marks activation. Press fully to check travel.	Ámbar indica la zona muerta y avisa si la media en reposo la supera. La línea blanca marca la activación. Pulsa a fondo para medir el recorrido.
+538	Live trigger bars, a two-second rest test, peak travel and separate visual deadzones and activation thresholds for each trigger.	Barras en vivo, prueba de reposo de dos segundos, recorrido máximo, zonas muertas visuales y umbrales independientes por gatillo.
+539	Trigger diagnostics / Read-only analog travel on DualSense USB, Bluetooth preview and XInput. Visual settings never change game input.	Diagnóstico de gatillos / Recorrido analógico de solo lectura en DualSense USB, Bluetooth en pruebas y XInput. Los ajustes visuales no cambian la entrada del juego.
+540	Customize DualSense lighting and USB audio. Test sticks and analog triggers and check timing and battery on Windows.	Personaliza la luz y el audio USB de DualSense. Prueba palancas y gatillos analógicos y revisa tiempos y batería en Windows.
+541	USB trigger controls / Resistance changes trigger feel. The hair trigger test simulates activation without remapping games.	Controles de gatillo USB / La resistencia cambia el tacto. La prueba de gatillo rápido simula la activación sin reasignar controles del juego.
+542	Brief input peaks	Picos breves de entrada
+543	Diagnostics keeps stick and trigger extremes from every valid report or successful XInput poll, even between screen updates.	Diagnóstico conserva los extremos de palancas y gatillos de cada informe válido o consulta XInput correcta, incluso entre actualizaciones de pantalla.

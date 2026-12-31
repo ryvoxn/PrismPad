@@ -6,10 +6,17 @@ using System.Reflection;
 [assembly: AssemblyFileVersion(Prism.CurrentVersion+".0")]
 [assembly: AssemblyProduct("PrismPad")]
 partial class Prism {
- internal const string CurrentVersion="1.7.7";
+ internal const string CurrentVersion="1.7.14";
  // First group is the current release. The view owns the NEW markers.
  static readonly string[][] History={
-  new[]{CurrentVersion+"    "+Lang.T(366),Lang.T(465)},
+  new[]{CurrentVersion+"    "+Lang.T(542),Lang.T(543)},
+  new[]{"1.7.13    "+Lang.T(525),Lang.T(538)},
+  new[]{"1.7.12    "+Lang.T(503),Lang.T(504)},
+  new[]{"1.7.11    "+Lang.T(494),Lang.T(495)},
+  new[]{"1.7.10    "+Lang.T(489),Lang.T(490)},
+  new[]{"1.7.9    "+Lang.T(469),Lang.T(485),Lang.T(486)},
+  new[]{"1.7.8    "+Lang.T(466),Lang.T(467),Lang.T(468)},
+  new[]{"1.7.7    "+Lang.T(366),Lang.T(465)},
   new[]{"1.7.6    Xbox",Lang.T(464)},
   new[]{"1.7.5    Xbox",Lang.T(462)},
   new[]{"1.7.4    Xbox",Lang.T(460)},
@@ -95,13 +102,16 @@ partial class Prism {
    page.Controls.Add(label);y+=label.GetPreferredSize(new Size(437,0)).Height+gap;
   };
   line("PrismPad     v"+CurrentVersion,18,Color.White,true,6);
-  line((Lang.T(228)),10,soft,false,16);
+  line(Lang.T(540),10,soft,false,16);
   line((Lang.T(229)),12,Color.White,true,5);
   line((Lang.T(230)),10,soft,false,6);
-  line((Lang.T(231)),10,soft,false,6);
+  line(Lang.T(541),10,soft,false,6);
   line((Lang.T(232)),10,soft,false,6);
   line((Lang.T(233)),10,soft,false,6);
-  line((Lang.T(234)),10,soft,false,17);
+  line((Lang.T(234)),10,soft,false,6);
+  line(Lang.T(496),10,soft,false,6);
+  line(Lang.T(524),10,soft,false,6);
+  line(Lang.T(539),10,soft,false,17);
   line((Lang.T(235)),13,Color.White,true,8);
   for(int i=0;i<History.Length;i++){
    line(History[i][0],11,Color.FromArgb(163,179,255),true,5);

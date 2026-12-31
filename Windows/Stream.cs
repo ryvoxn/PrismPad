@@ -25,42 +25,42 @@ partial class Prism {
   try{allowed=System.IO.File.ReadAllText(pref)=="explicit-opt-in-v1";}catch(System.IO.IOException){}catch(UnauthorizedAccessException){}
   Action refreshGames=()=>{
    var before=games.SelectedItem as GameChoice;
-   games.Items.Clear();games.Items.Add(new GameChoice{label=(Lang.T(410))});games.Items.Add(new GameChoice{background=true,label=(Lang.T(411))});
+   games.Items.Clear();games.Items.Add(new GameChoice{label=(Lang.T(410))});games.Items.Add(new GameChoice{background=true,label=(Lang.Consent(411))});
    int own=Process.GetCurrentProcess().Id;foreach(Process proc in Process.GetProcesses())using(proc){
     try{IntPtr h=proc.MainWindowHandle;if(h!=IntPtr.Zero&&proc.Id!=own)games.Items.Add(new GameChoice{window=h,pid=proc.Id,label=proc.ProcessName+"  ("+proc.Id+")"});}catch(InvalidOperationException){}catch(System.ComponentModel.Win32Exception){}
    }
-   int next=allowed?1:0;
+   int next=allowed&&(before==null||before.background)?1:0;
    if(before!=null&&before.window!=IntPtr.Zero)for(int k=2;k<games.Items.Count;k++){var row=(GameChoice)games.Items[k];if(row.pid==before.pid&&row.window==before.window)next=k;}
    games.SelectedIndex=next;
   };
   p.Controls.Add(ActionButton((Lang.T(57)),340,216,132,blue,delegate{refreshGames();}));
   p.VisibleChanged+=delegate{if(p.Visible&&games.Items.Count==0)refreshGames();};
   var green=new CheckBox{Text=(Lang.T(412)),Bounds=new Rectangle(22,264,448,32),ForeColor=Color.White};p.Controls.Add(green);
-  note((Lang.T(413)),309,105,10);
+  note((Lang.Consent(413)),309,105,10);
   var status=new Label{Bounds=new Rectangle(22,485,453,74),ForeColor=Color.LightSteelBlue,Text=(Lang.T(414))};p.Controls.Add(status);
 
-  Action<GameChoice> describe=c=>status.Text=c.background?(Lang.T(415)):c.window==IntPtr.Zero?(Lang.T(416)):(Lang.T(417));
+  Action<GameChoice> describe=c=>status.Text=c.background?(Lang.Consent(415)):c.window==IntPtr.Zero?(Lang.T(416)):(Lang.T(417));
   games.SelectedIndexChanged+=delegate{
    var target=games.SelectedItem as GameChoice;
    if(target==null)return;
    if(target.background&&!allowed){
-    using(var dlg=new Form{Text=(Lang.T(418)),ClientSize=new Size(510,175),StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,ShowInTaskbar=false,Font=new Font("Segoe UI",10)}){
-     dlg.Controls.Add(new Label{Bounds=new Rectangle(16,12,480,110),Text=(Lang.T(419))});
-     var cancel=new Button{Text=(Lang.T(420)),Bounds=new Rectangle(379,130,112,34),DialogResult=DialogResult.Cancel};
+    using(var dlg=new Form{Text=(Lang.Consent(418)),ClientSize=new Size(510,175),StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,ShowInTaskbar=false,Font=new Font("Segoe UI",10)}){
+     dlg.Controls.Add(new Label{Bounds=new Rectangle(16,12,480,110),Text=(Lang.Consent(419))});
+     var cancel=new Button{Text=(Lang.Consent(420)),Bounds=new Rectangle(379,130,112,34),DialogResult=DialogResult.Cancel};
      dlg.Controls.Add(cancel);dlg.CancelButton=cancel;dlg.AcceptButton=cancel;
-     dlg.Controls.Add(new Button{Text=(Lang.T(421)),Bounds=new Rectangle(16,130,185,34),DialogResult=DialogResult.Yes});
-     dlg.Controls.Add(new Button{Text=(Lang.T(422)),Bounds=new Rectangle(209,130,162,34),DialogResult=DialogResult.No});
+     dlg.Controls.Add(new Button{Text=(Lang.Consent(421)),Bounds=new Rectangle(16,130,185,34),DialogResult=DialogResult.Yes});
+     dlg.Controls.Add(new Button{Text=(Lang.Consent(422)),Bounds=new Rectangle(209,130,162,34),DialogResult=DialogResult.No});
      var result=dlg.ShowDialog(this);
      if(result!=DialogResult.Yes&&result!=DialogResult.No){games.SelectedIndex=0;return;}
      if(result==DialogResult.Yes)try{
       System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(pref));
       System.IO.File.WriteAllText(pref,"explicit-opt-in-v1");
-     }catch(Exception){MessageBox.Show(this,(Lang.T(423)));}
+     }catch(Exception){MessageBox.Show(this,(Lang.Consent(423)));}
      allowed=true;
     }
    }else if(!target.background&&allowed){
     allowed=false;
-    try{System.IO.File.Delete(pref);}catch(Exception){MessageBox.Show(this,(Lang.T(424)));}
+    try{System.IO.File.Delete(pref);}catch(Exception){MessageBox.Show(this,(Lang.Consent(424)));}
    }   var win=overlay;if(win!=null&&target!=null){win.game=target;describe(target);}
   };
   
@@ -75,7 +75,8 @@ partial class Prism {
   open=ActionButton((Lang.T(425)),22,422,216,blue,delegate{
    open.Enabled=false;
    if(overlay!=null){CloseInputs();status.Text=(Lang.T(426));return;}
-   var choice=(GameChoice)games.SelectedItem;
+   var choice=games.SelectedItem as GameChoice;
+   if(choice==null){open.Enabled=true;return;}
    int layout=mode.SelectedIndex;bool chroma=green.Checked;
    var icon=Icon;
    var thread=new System.Threading.Thread(new System.Threading.ThreadStart(delegate{
@@ -92,6 +93,15 @@ partial class Prism {
   });p.Controls.Add(open);
   p.Controls.Add(ActionButton((Lang.T(429)),250,422,222,Color.FromArgb(50,56,76),delegate{CloseInputs();}));
   FormClosing+=delegate{CloseInputs();};
+ }
+ internal sealed class PauseSwitch {
+  bool held;
+  public bool Paused {get;private set;}
+  public bool Update(bool down){
+   if(down&&!held)Paused=!Paused;
+   held=down;
+   return Paused;
+  }
  }
  sealed class AutoLayout {
   public bool Controller;
@@ -122,7 +132,7 @@ partial class Prism {
   var current=overlay;
   if(current!=null&&current.IsHandleCreated&&!current.IsDisposed)try{current.BeginInvoke(new Action(current.Close));}catch(InvalidOperationException){}
  }
- sealed class InputWindow:Form {
+ sealed partial class InputWindow:Form {
   [DllImport("user32.dll")]static extern short GetAsyncKeyState(int key);
   [DllImport("user32.dll")]static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")]static extern uint GetWindowThreadProcessId(IntPtr hwnd,out int pid);
@@ -132,7 +142,9 @@ partial class Prism {
   readonly Prism app;public volatile GameChoice game;int mode;public volatile int requestedMode;readonly bool keyed;
   readonly Timer pulse=new Timer{Interval=10};
   readonly int[] codes={27,112,113,114,115,116,117,118,192,49,50,51,52,53,54,55,9,81,87,69,82,84,89,85,20,65,83,68,70,71,72,74,16,90,88,67,86,66,78,77,17,91,18,32,1,2,4,5,6};
-  readonly string[] labels={"Esc","F1","F2","F3","F4","F5","F6","F7","`","1","2","3","4","5","6","7","Tab","Q","W","E","R","T","Y","U","Caps","A","S","D","F","G","H","J","Shift","Z","X","C","V","B","N","M","Ctrl","Win","Alt","Space"};  int[] litUntil=new int[49];bool[] held=new bool[49];byte[] buf=new byte[80];bool focus,paused,wasF10,registered,xbox;
+  readonly string[] labels={"Esc","F1","F2","F3","F4","F5","F6","F7","`","1","2","3","4","5","6","7","Tab","Q","W","E","R","T","Y","U","Caps","A","S","D","F","G","H","J","Shift","Z","X","C","V","B","N","M","Ctrl","Win","Alt","Space"};  int[] litUntil=new int[49];bool[] held=new bool[49];byte[] buf=new byte[80];bool focus,paused,registered,xbox;
+  readonly PauseSwitch pause=new PauseSwitch();
+  GameChoice source;
   AutoLayout auto=new AutoLayout();int dx,dy;bool scroll,showPad;long previous=-1;bool lastFocus,lastPause,lastPad;
   float mx,my;int wheel;byte[] pad;
   // Give the overlay its own WinForms class for OBS window matching.
@@ -143,16 +155,16 @@ partial class Prism {
    app=parent;game=target;requestedMode=mode=layout;keyed=green;Text="PrismPad Inputs";
    DoubleBuffered=true;ResizeRedraw=true;BackColor=Color.Lime;if(!green)TransparencyKey=Color.Lime;
    ClientSize=new Size(456,215);foreach(var display in Screen.AllScreens)if(!display.Primary){StartPosition=FormStartPosition.Manual;Location=new Point(display.WorkingArea.Left+40,display.WorkingArea.Top+40);break;}MinimumSize=new Size(330,140);
-   Shown+=delegate{if(mode!=2)registered=MouseDevice(true);pulse.Tick+=TickInputs;pulse.Start();};
+   Shown+=delegate{pulse.Tick+=TickInputs;pulse.Start();};
    FormClosed+=delegate{pulse.Dispose();if(registered)MouseDevice(false);};
   }
   bool MouseDevice(bool on){
    return RegisterRawInputDevices(new[]{new RawDevice{page=1,usage=2,flags=on?256u:1u,target=on?Handle:IntPtr.Zero}},1,(uint)Marshal.SizeOf(typeof(RawDevice)));
   }
-  bool InGame(){var game=this.game;int pid;if(game.background)return GetForegroundWindow()!=IntPtr.Zero;if(game.window==IntPtr.Zero)return GetForegroundWindow()==Handle;return GetForegroundWindow()==game.window&&GetWindowThreadProcessId(game.window,out pid)!=0&&pid==game.pid;}
+  bool InGame(GameChoice game){int pid;if(game.background)return GetForegroundWindow()!=IntPtr.Zero;if(game.window==IntPtr.Zero)return GetForegroundWindow()==Handle;return GetForegroundWindow()==game.window&&GetWindowThreadProcessId(game.window,out pid)!=0&&pid==game.pid;}
   static bool Down(int key){return GetAsyncKeyState(key)<0;}
   protected override void WndProc(ref Message m){
-   if(m.Msg==255&&registered&&!paused&&focus&&InGame()){
+   if(m.Msg==255&&registered&&!paused&&focus&&source==game&&requestedMode==mode&&InGame(source)){
     uint size=(uint)buf.Length,h=(uint)(8+2*IntPtr.Size);
     uint n=GetRawInputData(m.LParam,0x10000003,buf,ref size,h);int i=(int)h;
     if(n==h+24&&BitConverter.ToInt32(buf,0)==0){
@@ -163,22 +175,38 @@ partial class Prism {
    base.WndProc(ref m);
   }
   void TickInputs(object sender,EventArgs e){
+   // Only the emergency toggle is polled outside the selected keyboard source.
+   Sample(Down((int)Keys.F10));
+  }
+  void Sample(bool f10){
    int wanted=requestedMode;
-   if(mode!=wanted){
-    mode=wanted;
-    if(mode==2&&registered){MouseDevice(false);registered=false;}
-    else if(mode!=2&&!registered)registered=MouseDevice(true);
-    auto=new AutoLayout();previous=-1;
+   bool stop=pause.Update(f10);
+   var target=game;
+   bool capture=!stop&&wanted!=2&&InGame(target)&&target==game;
+   if(mode!=wanted||source!=target||paused!=stop||focus!=capture){
+    mode=wanted;source=target;paused=stop;focus=capture;
+    Array.Clear(held,0,held.Length);Array.Clear(litUntil,0,litUntil.Length);
+    Array.Clear(buf,0,buf.Length);mx=my=dx=dy=wheel=0;scroll=false;
+    auto=new AutoLayout();previous=-1;pad=null;Invalidate();
+    if(focus&&!registered)registered=MouseDevice(true);
+    else if(!focus&&registered&&MouseDevice(false))registered=false;
    }
-   bool gameActive=mode!=2&&InGame();
-   bool f10=(gameActive||ContainsFocus)&&Down(121);
-   if(f10&&!wasF10)paused=!paused;wasF10=f10;
-   focus=gameActive&&!paused;
    bool key=false;
-   if(focus){for(int i=0;i<codes.Length;i++){bool now=Down(codes[i]);int tick=Environment.TickCount;if(now)litUntil[i]=unchecked(tick+75);held[i]=now||(held[i]&&unchecked(litUntil[i]-tick)>0);key|=held[i];}var m=BoundDot(mx*.71f,my*.71f,36);mx=m.X;my=m.Y;if(mx*mx+my*my<2.25f)mx=my=0;wheel-=Math.Sign(wheel);}
+   if(focus&&source==game&&InGame(source)){
+    int tick=Environment.TickCount;
+    for(int i=0;i<codes.Length;i++){
+     bool now=Down(codes[i]);
+     if(now)litUntil[i]=unchecked(tick+75);
+     held[i]=now||(held[i]&&unchecked(litUntil[i]-tick)>0);
+     key|=held[i];
+    }
+    var m=BoundDot(mx*.71f,my*.71f,36);mx=m.X;my=m.Y;
+    if(mx*mx+my*my<2.25f)mx=my=0;
+    wheel-=Math.Sign(wheel);
+   }
    else{Array.Clear(held,0,held.Length);mx=my=0;wheel=0;}
    int slot=app.streamSlot;xbox=slot>0;var reader=app.readerPad;
-   pad=paused||mode==1?null:xbox?ReadSlot((uint)(slot-1)):reader==null||reader.lost?null:reader.buttons;
+   pad=paused||mode==1?null:xbox?app.ReadSlot((uint)(slot-1)):reader==null||reader.lost?null:reader.buttons;
    if(mode==0&&!paused)showPad=auto.Update(pad,key||focus&&scroll,focus&&(Math.Abs(dx)+Math.Abs(dy)>=3));
    else if(mode!=0)showPad=mode==2;
    dx=dy=0;scroll=false;

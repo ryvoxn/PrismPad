@@ -25,6 +25,10 @@ static partial class Controllers {
   StringBuilder id=new StringBuilder(512);
   return CM_Get_Device_ID(dev,id,512,0)==0?id.ToString().ToUpperInvariant():"";
  }
+ // Windows Bluetooth HID IDs use VID&0002054C_PID&0CE6.
+ internal static Match HardwareCode(string chain){
+  return Regex.Match(chain,@"VID[_&](?:[A-F0-9]{4})?([A-F0-9]{4})[_&]PID[_&]([A-F0-9]{4})");
+ }
  public static Target[] Scan(){
   var groups=new SortedDictionary<string,Target>();
   IntPtr set=SetupDiGetClassDevs(IntPtr.Zero,null,IntPtr.Zero,6);
@@ -48,7 +52,7 @@ static partial class Controllers {
      if(ancestor.StartsWith("HTREE")||ancestor.StartsWith("PCI\\")||ancestor.StartsWith("ACPI"))break;
      chain+=" "+ancestor;
     }
-    Match m=Regex.Match(chain,@"VID[_&](?:[A-F0-9]{4})?([A-F0-9]{4})&PID[_&]([A-F0-9]{4})");
+    Match m=HardwareCode(chain);
     string code=m.Success?m.Groups[1].Value+":"+m.Groups[2].Value:(Lang.T(13));
     bool virt=Regex.IsMatch(chain,@"VIGEM|VJOY|VIRTUAL|ROOT\\|SWD\\|VUSB");
     bool bt=chain.Contains("BTH");
@@ -88,11 +92,65 @@ class Pad : IDisposable {
  [DllImport("kernel32.dll")] static extern bool WriteFile(SafeFileHandle h,byte[] data,int size,out int written,IntPtr ov);
  SafeFileHandle file;
  int length,seq;
- public bool Bluetooth {get{return length==78;}}
+ readonly int inputLength;
+ public Pad():this(64){}
+ internal Pad(int reportLength){inputLength=reportLength;}
+ public bool Bluetooth {get{return length==78||inputLength==78||inputLength==10;}}
  string devicePath;
  volatile bool closing;
  public volatile int sample=-1,jack=-1;
- public volatile byte[] buttons;public bool track;
+ public bool track;
+ sealed class ReportSnapshot {
+  public readonly byte[] Data;
+  public readonly int Power;
+  public readonly int Tick=Environment.TickCount;
+  public ReportSnapshot(byte[] report,int axesOffset){
+   // DualSense status[0] follows 52 payload bytes. Basic Bluetooth has no status.
+   Power=axesOffset==1?-1:report[axesOffset==0?53:54];
+   if(axesOffset==0){
+    Data=new byte[11];Array.Copy(report,Data,Data.Length);
+   }else{
+    // Keep Bluetooth axes separate from USB buttons and overlay input.
+    Data=new byte[7];Data[0]=report[0];Array.Copy(report,axesOffset,Data,1,4);
+    // Basic Bluetooth puts three button bytes before L2/R2.
+    Array.Copy(report,axesOffset==1?8:6,Data,5,2);
+   }
+  }
+ }
+ volatile ReportSnapshot latest;
+ internal volatile InputCapture Capture;
+ public byte[] buttons {get{var report=latest;return Bluetooth||report==null?null:report.Data;}}
+ public bool FreshReport(out byte[] data,out int power){
+  return FreshReportAt(Environment.TickCount,out data,out power);
+ }
+ internal bool FreshReportAt(int tick,out byte[] data,out int power){
+  var report=latest;
+  data=null;power=-1;
+  if(closing||lost||report==null||unchecked(tick-report.Tick)>500)return false;
+  data=report.Data;power=report.Power;return true;
+ }
+ internal void Receive(byte[] b,int n){
+  if(closing||lost||b==null||n<=0||n>b.Length||n>inputLength)return;
+  var run=Capture;
+  long tick=run==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
+  int offset;
+  if(Bluetooth){
+   if(!track)return;
+   // Simple 0x01 may be padded by Windows to the maximum HID input length.
+   if(b[0]==1&&(n==10||n==78))offset=1;
+   else if(b[0]==0x31&&n==78&&BitConverter.ToUInt32(b,74)==BluetoothCrc(0xa1,b))
+    offset=2;
+   else return;
+  }else{
+   if(n!=64||b[0]!=1)return;
+   sample=b[5]+256*b[6];jack=b[54]&3;
+   if(!track)return;
+   ObserveMic(b[10]);offset=0;
+  }
+  var report=new ReportSnapshot(b,offset);
+  if(run!=null)run.Hid(report.Data,tick);
+  latest=report;
+ }
  bool releasedMic;int pendingMic;
  public void ObserveMic(byte keys){
   if((keys&4)==0){releasedMic=true;return;}
@@ -117,10 +175,10 @@ class Pad : IDisposable {
   reader=CreateFile(devicePath,0x80000000,3,IntPtr.Zero,3,0,IntPtr.Zero);
   if(reader.IsInvalid){lost=true;return;}
   System.Threading.Thread thread=new System.Threading.Thread(new System.Threading.ThreadStart(delegate{
-   byte[] b=new byte[64];int n;
+   byte[] b=new byte[inputLength];int n;
    try{
-    while(!closing&&ReadFile(reader,b,64,out n,IntPtr.Zero)){
-     if(n==64&&b[0]==1){sample=b[5]+256*b[6];jack=b[54]&3;if(track){ObserveMic(b[10]);byte[] state=new byte[11];Array.Copy(b,state,11);buttons=state;}}
+    while(!closing&&ReadFile(reader,b,b.Length,out n,IntPtr.Zero)){
+     Receive(b,n);
     }
    }catch(ObjectDisposedException){}
    finally{lost=true;}
@@ -151,7 +209,17 @@ class Pad : IDisposable {
   byte[] b=Effects(length,left,ls,right,rs);int n;
   return WriteFile(file,b,length,out n,IntPtr.Zero)&&n==length;
  }
+ internal static bool IsBluetoothInput(int input,int output){
+  return (input==78||input==10)&&output==78;
+ }
  public static Pad Find(bool wired,string target){
+  return OpenTarget(target,wired?Access.Usb:Access.Output);
+ }
+ public static Pad FindBluetoothInput(string target){
+  return OpenTarget(target,Access.BluetoothInput);
+ }
+ enum Access {Usb,Output,BluetoothInput}
+ static Pad OpenTarget(string target,Access access){
   uint n=0,s=(uint)Marshal.SizeOf(typeof(Device));
   GetRawInputDeviceList(null,ref n,s);
   Device[] list=new Device[n];
@@ -168,15 +236,20 @@ class Pad : IDisposable {
    if(!path.StartsWith(@"\\?\hid#")||!path.Contains("054c")||!path.Contains("0ce6"))continue;
    string[] pieces=path.Substring(4).Split('#');
    if(pieces.Length!=4||!string.Equals(string.Join("\\",pieces,0,3),target,StringComparison.OrdinalIgnoreCase))continue;
-   SafeFileHandle h=CreateFile(path,0x40000000,3,IntPtr.Zero,3,0,IntPtr.Zero);
+   // Query-only access for Bluetooth Diagnostics. Listen opens the read handle.
+   SafeFileHandle h=CreateFile(path,access==Access.BluetoothInput?0u:0x40000000u,3,IntPtr.Zero,3,0,IntPtr.Zero);
    if(h.IsInvalid){h.Dispose();continue;}
    byte[] a=new byte[12];a[0]=12;
    IntPtr p;
    if(HidD_GetAttributes(h,a)&&BitConverter.ToUInt16(a,4)==0x54c&&BitConverter.ToUInt16(a,6)==0xce6&&HidD_GetPreparsedData(h,out p)){
     ushort[] c=new ushort[32];
     try{
-     if(HidP_GetCaps(p,c)==0x110000&&(!wired||(c[3]!=78&&c[2]==64))&&c[0]==5&&c[1]==1&&(c[3]==48||c[3]==63||c[3]==78))
-      return new Pad{devicePath=path,file=h,length=c[3]};
+     if(HidP_GetCaps(p,c)==0x110000&&c[0]==5&&c[1]==1){
+      if(access==Access.BluetoothInput){
+       if(IsBluetoothInput(c[2],c[3]))return new Pad(c[2]){devicePath=path,file=h,length=c[3]};
+      }else if((access==Access.Output||(c[3]!=78&&c[2]==64))&&(c[3]==48||c[3]==63||c[3]==78))
+       return new Pad{devicePath=path,file=h,length=c[3]};
+     }
     }finally{HidD_FreePreparsedData(p);}
    }
    h.Dispose();
@@ -191,14 +264,17 @@ class Pad : IDisposable {
   else{b[i+1]=4;b[i+44]=color.R;b[i+45]=color.G;b[i+46]=color.B;}
   if(bt){
    b[1]=(byte)((sequence&15)<<4);b[2]=16;
-   uint crc=0xffffffff;
-   for(int j=-1;j<74;j++){
-    crc^=j<0?0xa2u:b[j];
-    for(int k=0;k<8;k++)crc=(crc>>1)^((crc&1)==1?0xedb88320u:0u);
-   }
-   BitConverter.GetBytes(~crc).CopyTo(b,74);
+   BitConverter.GetBytes(BluetoothCrc(0xa2,b)).CopyTo(b,74);
   }
   return b;
+ }
+ static uint BluetoothCrc(uint header,byte[] b){
+  uint crc=0xffffffff;
+  for(int j=-1;j<74;j++){
+   crc^=j<0?header:b[j];
+   for(int k=0;k<8;k++)crc=(crc>>1)^((crc&1)==1?0xedb88320u:0u);
+  }
+  return ~crc;
  }
  // Linux hid-playstation.c dualsense_output_report_common. USB only.
  // Select R -> speaker with moderate speaker gain, or L/R -> jack.
@@ -317,7 +393,8 @@ partial class Prism : Form {
  TextBox inventory;
  Button refresh;
  Timer poll=new Timer();
- bool scanning;
+ bool scanning,scanFailed;
+ int scans;
  Panel deviceCards=new Panel();
  void DrawDevices(Target[] found){
   deviceCards.SuspendLayout();
@@ -358,7 +435,8 @@ partial class Prism : Form {
   worker.RunWorkerCompleted+=delegate(object sender,System.ComponentModel.RunWorkerCompletedEventArgs e){
    worker.Dispose();if(IsDisposed||Disposing)return;
    scanning=false;refresh.Enabled=true;
-   if(e.Error!=null){updated.Text=(Lang.T(60));inventory.Clear();DrawDevices(new Target[0]);return;}
+   if(e.Error!=null){scanFailed=true;updated.Text=(Lang.T(60));inventory.Clear();DrawDevices(new Target[0]);return;}
+   scans++;
    Target[] found=(Target[])e.Result;
    Merge(found);AccessoriesFor(found);
    string[] rows=Array.ConvertAll(found,d=>d.detail);
@@ -452,7 +530,7 @@ partial class Prism : Form {
   ActionButton((Lang.T(99)),30,456,208,blue,delegate{Apply();});
   ActionButton((Lang.T(100)),250,456,216,gray,delegate{Stop();status.Text=(Lang.T(101));});
   SelectionUI();
-  BuildTabs();BuildAudio();Branding();timer.Interval=40;timer.Tick+=delegate{Frame();MonitorInput();};timer.Start();
+  BuildTabs();BuildAudio();BuildDiagnostics();Branding();timer.Interval=40;timer.Tick+=delegate{Frame();MonitorInput();};timer.Start();
   editor.Enabled=false;Frame();
  }
  void Pick(Color c){tint=c;if(mode.SelectedIndex==1)mode.SelectedIndex=0;}
@@ -476,8 +554,16 @@ partial class Prism : Form {
   rate.Text=(Lang.T(103)+"     ")+speed.Value+(" "+Lang.T(104));speed.Enabled=mode.SelectedIndex!=0;
   Output();
  }
- protected override void OnFormClosed(FormClosedEventArgs e){redraw.Dispose();StopWatching();soundClock.Dispose();CloseSound();poll.Dispose();timer.Dispose();Release();foreach(Light l in lights.Values)l.Close();base.OnFormClosed(e);}
- [STAThread] static int Main(string[] args){if(args.Length==1&&args[0]=="--audio-check")return InspectAudio();
+ protected override void OnFormClosed(FormClosedEventArgs e){redraw.Dispose();StopCapture();StopWatching();soundClock.Dispose();CloseSound();poll.Dispose();timer.Dispose();Release();foreach(Light l in lights.Values)l.Close();base.OnFormClosed(e);}
+ [STAThread] static int Main(string[] args){
+  if(args.Length==0)return Run(args);
+  if(args.Length!=1||Array.IndexOf(new[]{"--check","--rgb-preview","--devices","--audio-check"},args[0])<0)return 2;
+  Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+  try{return Run(args);}catch(Exception error){Console.Error.WriteLine(error.GetType().Name);return 1;}
+ }
+ static int Run(string[] args){
+  int resultCode=args.Length==0?0:1;
+  if(args.Length==1&&args[0]=="--audio-check")return InspectAudio();
   Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
   using(Prism app=new Prism()){
    app.testing=args.Length!=0;
@@ -486,25 +572,25 @@ partial class Prism : Form {
     app.Shown+=delegate{
      app.tabs.SelectedTab=app.devices;
      Timer verify=new Timer{Interval=150};
-     int stage=0,count=0;string log="";
+     int stage=0,count=0;bool valid=false;string log="";
      verify.Tick+=delegate{
-      if(++count>80){verify.Stop();app.Close();return;}
+      if(app.scanFailed||++count>80){verify.Stop();app.Close();return;}
       if(app.scanning)return;
-      if(stage==0){log=app.BindingCheck()+app.updated.Text+"\r\n"+app.inventory.Text;stage++;app.refresh.PerformClick();return;}
+      if(stage==0){log=app.BindingCheck(out valid)+app.updated.Text+"\r\n"+app.inventory.Text;stage++;app.refresh.PerformClick();return;}
       if(stage==1){log+="\r\nManual "+app.updated.Text;stage++;return;}
-      if(count<30)return;
-      verify.Stop();File.WriteAllText(Path.Combine(Application.StartupPath,"controllers-test.txt"),log+"\r\nAuto "+app.updated.Text+"\r\n"+app.inventory.Text);app.Close();
+      if(count<30||app.scans<3)return;
+      verify.Stop();File.WriteAllText(Path.Combine(Application.StartupPath,"controllers-test.txt"),log+"\r\nAuto "+app.updated.Text+"\r\n"+app.inventory.Text);
+      resultCode=valid&&app.lightingPassed?0:1;app.Close();
      };verify.Start();
     };
    }
    if(args.Length==1&&args[0]=="--check"){
     app.Shown+=delegate{
      bool pass=app.CheckMapping();
-     for(int i=0;i<50&&app.usb!=null&&app.usb.sample<0;i++)System.Threading.Thread.Sleep(10);
-     app.preview.Checked=true;app.MonitorInput();
-     string log="Mapping checks "+pass+" | "+app.readout[0].Text+" | "+app.readout[1].Text;
+     string log="Mapping checks "+pass;
      app.tabs.SelectedIndex=1;app.tabs.SelectedIndex=0;
      File.WriteAllText(Path.Combine(Application.StartupPath,"mapping-test.txt"),log);
+     resultCode=pass?0:1;
      app.Close();
     };
    }
@@ -519,19 +605,17 @@ partial class Prism : Form {
      app.tabs.SelectedIndex=1;
      byte[] fx=Pad.Effects(48,1,2,0,0);
      bool layout=fx[1]==12&&fx[11]==5&&fx[22]==33&&fx[23]==254&&fx[24]==3&&fx[25]==72;
+     ok&=layout&&app.lightingPassed;
      result+=" | Trigger layout "+layout;
-     if(app.usb!=null){
-      for(int i=0;i<50&&app.usb.sample<0;i++)System.Threading.Thread.Sleep(10);
-      app.MonitorInput();
-      result+=" | "+app.readings[0].Text+" | "+app.readings[1].Text;
-     }else result+=" | "+app.info.Text;
+     result+=" | USB available "+(app.usb!=null);
      File.WriteAllText(Path.Combine(Application.StartupPath,"test.txt"),"UI and effect checks "+ok+" | "+result);
+     resultCode=ok?0:1;
      app.Close();
     };
    }
    Application.Run(app);
   }
-  return 0;
+  return resultCode;
  }
 }
 

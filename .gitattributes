@@ -1,0 +1,10 @@
+Android/gradlew text eol=lf
+Android/gradlew.bat text eol=crlf
+Android/app/src/main/assets/Inputs.html text eol=lf
+*.mesh binary
+*.gz binary
+*.jar binary
+*.apk binary
+*.exe binary
+*.png binary
+*.ico binary

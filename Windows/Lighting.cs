@@ -48,7 +48,8 @@ partial class Prism {
  CheckBox restore=new CheckBox(),follow=new CheckBox();
  bool updating,pinned,testing;
  Button saveButton,loadButton;
- string FileFor(Target d,string suffix){if(!d.Stable)throw new InvalidOperationException();return Path.Combine(Application.StartupPath,(testing?"Test-Light-":"Light-")+new Guid(d.key).ToString("N")+"-"+suffix+".txt");}
+ string ProfilePrefix(Target d){if(!d.Stable)throw new InvalidOperationException();return Path.Combine(Application.StartupPath,(testing?"Test-Light-":"Light-")+new Guid(d.key).ToString("N")+"-");}
+ string FileFor(Target d,string suffix){return ProfilePrefix(d)+suffix+".txt";}
  void SelectionUI(){
   editor.SetBounds(0,0,482,510);
   foreach(Control c in new List<Control>(Controls.Cast<Control>()))if(c!=status){c.Top-=94;editor.Controls.Add(c);}
@@ -111,10 +112,26 @@ partial class Prism {
  }
  Style ReadEditor(){return new Style{color=tint,effect=mode.SelectedIndex,level=brightness.Value,period=speed.Value,slot=slot.SelectedIndex};}
  void ShowStyle(Style s){tint=s.color;mode.SelectedIndex=s.effect;brightness.Value=s.level;speed.Value=s.period;slot.SelectedIndex=s.slot;}
+ internal static string SlotPath(string prefix,int index,bool save){
+  if(index<0||index>3)throw new ArgumentOutOfRangeException("index");
+  string n=index.ToString(System.Globalization.CultureInfo.InvariantCulture);
+  string canonical=prefix+"slot"+n+".txt";
+  if(save||File.Exists(canonical))return canonical;
+  // Read legacy localized files without ever constructing a path from a language pack.
+  string spanish=prefix+"posición"+n+".txt";
+  if(File.Exists(spanish))return spanish;
+  string match=null;
+  foreach(string file in Directory.EnumerateFiles(Path.GetDirectoryName(prefix),Path.GetFileName(prefix)+"*"+n+".txt")){
+   if(!file.EndsWith(n+".txt",StringComparison.OrdinalIgnoreCase))continue;
+   if(match!=null)throw new InvalidDataException("Ambiguous legacy preset");
+   match=file;
+  }
+  return match??canonical;
+ }
  void Profile(bool save){
   if(selected==null||!selected.Stable)return;
   try{
-   string f=FileFor(selected,(Lang.T(133))+slot.SelectedIndex);
+   string f=SlotPath(ProfilePrefix(selected),slot.SelectedIndex,save);
    if(save){
     string value=ReadEditor().Encode();
     File.WriteAllText(f,value);File.WriteAllText(FileFor(selected,"saved"),value);
@@ -152,16 +169,17 @@ partial class Prism {
   }
  }
 
- string BindingCheck(){
+ string BindingCheck(out bool valid){
+  valid=picker.TabCount==Math.Max(1,known.Count);
   string report="Lighting tabs "+picker.TabCount+"\r\n";
   foreach(Target d in known){
    report+=d.name+" / "+(d.sony?"RGB":"disabled");
-   if(d.sony)using(Pad p=Pad.Find(false,d.id))report+=" / exact handle "+(p!=null)+" / stable key "+d.Stable;
+   if(d.sony)using(Pad p=Pad.Find(false,d.id)){valid&=p!=null&&d.Stable;report+=" / exact handle "+(p!=null)+" / stable key "+d.Stable;}
    report+="\r\n";
   }
   return report;
  }
- bool ranTests;
+ bool ranTests,lightingPassed;
  void RunTests(){
   Target a=new Target{id="test-A",key="10000000-0000-0000-0000-000000000001",name="A",sony=true};
   Target b=new Target{id="test-B",key="20000000-0000-0000-0000-000000000002",name="B",sony=true};
@@ -180,6 +198,7 @@ partial class Prism {
   restore.Checked=false;pass&=!EnabledFor(a);
   picker.SelectedIndex=1;pass&=brightness.Value==75&&mode.SelectedIndex==1&&tint.B==255;
   Merge(new Target[0]);follow.Checked=true;
+  lightingPassed=pass;
   File.WriteAllText(Path.Combine(Application.StartupPath,"lighting-test.txt"),"Simulated arrival, removal, receiver filtering, tabs, manual selection, separate profiles and restore opt-out: "+pass);
  }
 }

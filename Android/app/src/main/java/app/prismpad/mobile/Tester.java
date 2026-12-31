@@ -5,37 +5,73 @@ import android.view.*;
 import android.webkit.*;
 import java.util.Arrays;
 
-public class Tester extends Activity {
- WebView web;
- float[] b=new float[16], axes=new float[4];
- int[] codes={96,97,99,100,102,103,104,105,109,108,106,107,19,20,21,22};
- int device=-1;
- void send(InputDevice d){
-  device=d.getId();
-  web.evaluateJavascript("nativePad={id:'"+(d.getVendorId()==1356?"Sony":"Gamepad")+"',buttons:"+Arrays.toString(b)+",axes:"+Arrays.toString(axes)+"};dirty=true",null);
+import android.hardware.input.InputManager;
+
+public class Tester extends Activity implements InputManager.InputDeviceListener {
+ private WebView web;
+ private InputManager manager;
+ private boolean resumed;
+ private final PadState pad=new PadState();
+ private final int[] codes={96,97,99,100,102,103,104,105,109,108,106,107,19,20,21,22};
+
+ private boolean active(){return resumed&&hasWindowFocus();}
+ private void send(InputDevice d){
+  String name=d.getVendorId()==1356?"Sony":"Gamepad";
+  web.evaluateJavascript("window.receivePad && receivePad("+pad.device+",{id:'"+name+
+    "',buttons:"+Arrays.toString(pad.buttons)+",axes:"+Arrays.toString(pad.axes)+"})",null);
+ }
+ private void reset(){
+  pad.clear();
+  if(web!=null)web.evaluateJavascript("window.resetInputs && resetInputs()",null);
  }
  public void onCreate(Bundle state){
-  super.onCreate(state);web=new WebView(this);web.getSettings().setJavaScriptEnabled(true);
-  web.getSettings().setBlockNetworkLoads(true);web.setWebViewClient(new WebViewClient(){public boolean shouldOverrideUrlLoading(WebView w,String url){return true;}});
+  super.onCreate(state);
+  manager=(InputManager)getSystemService(INPUT_SERVICE);
+  web=new WebView(this);
+  WebSettings settings=web.getSettings();
+  settings.setJavaScriptEnabled(true);
+  settings.setAllowFileAccess(false);
+  settings.setAllowContentAccess(false);
+  settings.setBlockNetworkLoads(true);
+  web.setWebViewClient(new WebViewClient(){
+   public boolean shouldOverrideUrlLoading(WebView w,String url){return true;}
+   public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest request){return true;}
+  });
   setContentView(web);web.loadUrl("file:///android_asset/Inputs.html");web.requestFocus();
  }
  public boolean dispatchKeyEvent(KeyEvent e){
-  if(e.getDevice()!=null&&(e.isFromSource(InputDevice.SOURCE_GAMEPAD)||e.isFromSource(InputDevice.SOURCE_DPAD)&&e.getDevice().supportsSource(InputDevice.SOURCE_JOYSTICK))){
-   for(int i=0;i<codes.length;i++)if(codes[i]==e.getKeyCode()){b[i]=e.getAction()==KeyEvent.ACTION_UP?0:1;send(e.getDevice());return true;}
+  InputDevice d=e.getDevice();
+  if(active()&&d!=null&&(e.isFromSource(InputDevice.SOURCE_GAMEPAD)||
+      e.isFromSource(InputDevice.SOURCE_DPAD)&&d.supportsSource(InputDevice.SOURCE_JOYSTICK))){
+   for(int i=0;i<codes.length;i++)if(codes[i]==e.getKeyCode()){
+    if(e.getRepeatCount()==0&&pad.key(d.getId(),i,e.getAction()==KeyEvent.ACTION_DOWN))send(d);
+    return true;
+   }
   }
   return super.dispatchKeyEvent(e);
  }
  public boolean dispatchGenericMotionEvent(MotionEvent e){
-  if(e.isFromSource(InputDevice.SOURCE_JOYSTICK)&&e.getDevice()!=null){
-   axes[0]=e.getX();axes[1]=e.getY();axes[2]=e.getAxisValue(11);axes[3]=e.getAxisValue(14);
-   b[6]=Math.max(e.getAxisValue(17),e.getAxisValue(23));b[7]=Math.max(e.getAxisValue(18),e.getAxisValue(22));
-   float h=e.getAxisValue(15),v=e.getAxisValue(16);
-   if(e.getDevice().getMotionRange(15)!=null){b[12]=v<0?1:0;b[13]=v>0?1:0;b[14]=h<0?1:0;b[15]=h>0?1:0;}
-   send(e.getDevice());return true;
+  InputDevice d=e.getDevice();
+  if(active()&&e.isFromSource(InputDevice.SOURCE_JOYSTICK)&&d!=null){
+   if(e.getActionMasked()==MotionEvent.ACTION_CANCEL){onInputDeviceRemoved(d.getId());return true;}
+   if(pad.motion(d.getId(),e.getX(),e.getY(),e.getAxisValue(MotionEvent.AXIS_Z),
+     e.getAxisValue(MotionEvent.AXIS_RZ),
+     Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER),e.getAxisValue(MotionEvent.AXIS_BRAKE)),
+     Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER),e.getAxisValue(MotionEvent.AXIS_GAS)),
+     e.getAxisValue(MotionEvent.AXIS_HAT_X),e.getAxisValue(MotionEvent.AXIS_HAT_Y)))send(d);
+   return true;
   }
   return super.dispatchGenericMotionEvent(e);
  }
- protected void onPause(){Arrays.fill(b,0);Arrays.fill(axes,0);web.evaluateJavascript("window.onblur()",null);web.onPause();super.onPause();}
- protected void onResume(){super.onResume();web.onResume();}
- protected void onDestroy(){web.destroy();super.onDestroy();}
+ public void onInputDeviceAdded(int id){if(id==pad.device)reset();}
+ public void onInputDeviceChanged(int id){if(id==pad.device)reset();}
+ public void onInputDeviceRemoved(int id){if(id==pad.device)reset();}
+ public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(!focused)reset();}
+ protected void onPause(){
+  resumed=false;manager.unregisterInputDeviceListener(this);reset();web.onPause();super.onPause();
+ }
+ protected void onResume(){
+  super.onResume();web.onResume();reset();manager.registerInputDeviceListener(this,null);resumed=true;
+ }
+ protected void onDestroy(){web.destroy();web=null;super.onDestroy();}
 }

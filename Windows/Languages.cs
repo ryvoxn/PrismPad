@@ -30,6 +30,8 @@ static class Lang {
    code=id;
   }catch{current=english;code="en";}
  }
+ // Imported packs must not be able to disguise global capture consent.
+ public static string Consent(int id){return (current==spanish?spanish:english)[id];}
  public static string T(int id){string t;return current.TryGetValue(id,out t)?t:english[id];}
  static Dictionary<int,string> ReadPack(string path,string id,bool strict){
   if(new FileInfo(path).Length>1500000)throw new InvalidDataException();

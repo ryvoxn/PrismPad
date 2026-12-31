@@ -321,8 +321,54 @@ sealed partial class ModelView : Control {
 partial class Prism {
  [StructLayout(LayoutKind.Sequential)] struct XState { public uint packet;public ushort keys;public byte lt,rt;public short lx,ly,rx,ry; }
  [DllImport("xinput1_4.dll")] static extern uint XInputGetState(uint slot,out XState state);
- static byte[] ReadSlot(uint slot){
-  XState x;
+ [StructLayout(LayoutKind.Sequential)] struct XBattery { public byte type,level; }
+ [StructLayout(LayoutKind.Sequential,Size=20)] struct XCapabilities { public byte type,subtype;public ushort flags; }
+ [DllImport("xinput1_4.dll")] static extern uint XInputGetBatteryInformation(uint slot,byte device,out XBattery battery);
+ [DllImport("xinput1_4.dll")] static extern uint XInputGetCapabilities(uint slot,uint flags,out XCapabilities caps);
+ static XBattery ReadBattery(uint slot,out bool wireless){
+  wireless=false;
+  var battery=new XBattery();
+  try{
+   if(XInputGetBatteryInformation(slot,0,out battery)!=0)battery=new XBattery();
+   if(battery.type==2||battery.type==3)wireless=true;
+   else if(battery.type!=1){
+    XCapabilities caps;
+    wireless=XInputGetCapabilities(slot,0,out caps)==0&&(caps.flags&0x0002)!=0;
+   }
+  }catch(DllNotFoundException){}catch(EntryPointNotFoundException){}
+  return battery;
+ }
+ void RecordXbox(InputCapture run,XState x,long now){
+  lock(run){
+   run.Timing.Add(Stopwatch.GetTimestamp());
+   run.Samples.Observe(run,testing?now:animation.ElapsedMilliseconds,StickPoint.Xbox(x.lx,x.ly),StickPoint.Xbox(x.rx,x.ry),x.lt,x.rt);
+  }
+ }
+ void StartXbox(int slot){
+  ClearReadings();
+  var run=new InputCapture(slot);
+  capture=run;
+  if(!testing)PollXbox(run,XInputGetState);
+ }
+ delegate uint XboxRead(uint slot,out XState state);
+ void PollXbox(InputCapture run,XboxRead read){
+  int busy=0;
+  xboxTimer=new System.Threading.Timer(delegate{
+   if(capture!=run||System.Threading.Interlocked.Exchange(ref busy,1)!=0)return;
+   try{
+    XState x;
+    if(read((uint)(run.Slot-1),out x)==0)RecordXbox(run,x,animation.ElapsedMilliseconds);
+   }finally{System.Threading.Interlocked.Exchange(ref busy,0);}
+  },null,4,4);
+ }
+ byte[] ReadSlot(uint slot){
+  var run=capture;
+  XState x;var bytes=ReadSlot(slot,out x);
+  if(bytes!=null&&run!=null&&run.Slot==slot+1)RecordXbox(run,x,animation.ElapsedMilliseconds);
+  return bytes;
+ }
+ static byte[] ReadSlot(uint slot,out XState x){
+  x=new XState();
   try{if(XInputGetState(slot,out x)!=0)return null;}catch(DllNotFoundException){return null;}
   byte[] b=new byte[11];
   b[1]=(byte)((x.lx+32768)>>8);b[2]=(byte)((32767-x.ly)>>8);b[3]=(byte)((x.rx+32768)>>8);b[4]=(byte)((32767-x.ry)>>8);
@@ -364,7 +410,7 @@ partial class Prism {
   top.Controls.Add(new PictureBox{Image=brand,Bounds=new Rectangle(10,-23,140,140),SizeMode=PictureBoxSizeMode.Zoom,AccessibleName="PrismPad"});
   source.SetBounds(161,32,190,32);source.DropDownStyle=ComboBoxStyle.DropDownList;
   source.Items.AddRange(new string[]{"DualSense","","","",""});source.DropDownWidth=245;source.SelectedIndex=0;
-  source.SelectedIndexChanged+=delegate{if(syncSlots||source.SelectedIndex<0)return;if(source.SelectedIndex>0&&source.Text.Length==0){source.SelectedIndex=streamSlot;return;}streamSlot=source.SelectedIndex;StopWatching();triggers.Enabled=hair.Enabled=source.SelectedIndex==0;};
+  source.SelectedIndexChanged+=delegate{if(syncSlots||source.SelectedIndex<0)return;if(source.SelectedIndex>0&&source.Text.Length==0){source.SelectedIndex=streamSlot;return;}streamSlot=source.SelectedIndex;StopWatching();RestartCapture();triggers.Enabled=hair.Enabled=source.SelectedIndex==0;};
   top.Controls.Add(source);Lang.Install(top,this);
   full=ActionButton(Lang.T(320),0,25,152,blue,delegate{ToggleFull();});top.Controls.Add(full);
   top.Resize+=delegate{full.Left=top.Width-164;source.Width=Math.Min(202,Math.Max(105,full.Left-175));};
@@ -452,7 +498,10 @@ partial class Prism {
   if(source.SelectedIndex!=active)source.SelectedIndex=active;
  }
  void RefreshStage(){
-  if(WindowState==FormWindowState.Minimized && source.SelectedIndex>0)return;
+  if(WindowState==FormWindowState.Minimized && source.SelectedIndex>0){
+   if(capture!=null)ClearReadings();
+   return;
+  }
   long now=animation.ElapsedMilliseconds;
   double t=Math.Min(1,(now-startTime)/650.0);view.tilt=tiltFrom+(tiltGoal-tiltFrom)*t*t*(3-2*t);view.rotation=from+(goal-from)*t*t*(3-2*t);
   SyncSlots(now);
@@ -463,18 +512,33 @@ partial class Prism {
   view.alternate=source.SelectedIndex>0||selected!=null&&!selected.sony;
   view.live=false;view.light=Color.FromArgb(61,73,97);
   if(source.SelectedIndex>0){
-   view.input=ReadSlot((uint)(streamSlot-1));view.device=view.carbon?source.Text:view.gameSir?(Lang.T(331)+"   ")+source.Text:source.Text+("   "+Lang.T(332));
+   XState raw;
+   view.input=ReadSlot((uint)(streamSlot-1),out raw);
+   UpdateDiagnostics(now,streamSlot,raw,view.input!=null,null);
+   view.device=view.carbon?source.Text:view.gameSir?(Lang.T(331)+"   ")+source.Text:source.Text+("   "+Lang.T(332));
    view.empty=view.input==null;view.connection=view.input==null?(Lang.T(333)):(Lang.T(334));
   }else{
    string id=selected!=null&&selected.sony?selected.id:null;
-   if(id!=watching||readerPad!=null&&readerPad.lost)StopWatching();
+   bool allowWireless=diagnostics.Visible&&WindowState!=FormWindowState.Minimized;
+   if(id!=watching||readerPad!=null&&readerPad.Bluetooth&&!allowWireless)StopWatching();
+   else if(readerPad!=null&&readerPad.lost){
+    // Back off if a paired device remains enumerated but cannot be read.
+    StopWatching();watching=id;nextRead=now+1000;
+   }
    if(id!=null&&readerPad==null&&now>=nextRead){
     watching=id;nextRead=now+2400;readerPad=Pad.Find(true,id);
-    if(readerPad!=null){readerPad.track=true;readerPad.Listen();}
+    if(readerPad==null&&allowWireless)readerPad=Pad.FindBluetoothInput(id);
+    if(readerPad!=null){
+     readerPad.track=true;
+     if(allowWireless)StartHid(readerPad);
+     readerPad.Listen();
+    }
    }
    view.device=selected==null?(Lang.T(335)):selected.name;
    view.input=readerPad==null?null:readerPad.buttons;
-   view.connection=view.input!=null?(Lang.T(336)):id!=null?(Lang.T(337)):(Lang.T(338));
+   UpdateDiagnostics(now,0,new XState(),false,readerPad);
+   view.connection=readerPad!=null&&readerPad.Bluetooth?Lang.T(492):
+    view.input!=null?(Lang.T(336)):id!=null?(Lang.T(337)):(Lang.T(338));
    if(view.input!=null)RefreshMute(now,selected);else view.yellow=false;
    if(id!=null&&lights.ContainsKey(id)){
     Light l=lights[id];view.live=l.handle!=null;view.light=view.live?l.last:selected==this.selected?current:l.style.color;
