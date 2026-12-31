@@ -1,0 +1,51 @@
+name: PrismPad checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: 8.0.416
+      - shell: pwsh
+        run: |
+          ./Windows/build.ps1 -Test
+          ./Windows/build.ps1 -OutDir "$pwd/Windows/build/repeat"
+          $built = (Get-FileHash Windows/build/PrismPad.exe).Hash
+          foreach($path in 'Windows/PrismPad.exe','Windows/build/repeat/PrismPad.exe'){
+            if((Get-FileHash $path).Hash -ne $built){throw "Build mismatch in $path"}
+          }
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify inputs before running the wrapper
+        run: |
+          sha256sum -c SHA256SUMS
+          node tests/webview.cjs
+          javac --release 17 -d build Android/app/src/main/java/app/prismpad/mobile/PadState.java tests/PadStateTest.java
+          java -cp build app.prismpad.mobile.PadStateTest
+      - name: Compare clean unsigned builds
+        working-directory: Android
+        run: |
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          sh gradlew --no-daemon clean assembleRelease lintRelease
+          sha256sum app/build/outputs/apk/release/app-release-unsigned.apk > ../build/first.sha256
+          sh gradlew --offline --no-daemon clean assembleRelease
+          sha256sum -c ../build/first.sha256

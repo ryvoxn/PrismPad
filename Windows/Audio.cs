@@ -109,17 +109,18 @@ static partial class Controllers {
 }
 partial class Prism {
  static int InspectAudio(){
-  var lines=new List<string>();
+  var lines=new List<string>();bool passed=true;
   foreach(Target d in Controllers.Scan())if(d.sony){
    string[] ids=Controllers.AudioIds(d);
    using(Pad p=Pad.Find(true,d.id)){
-    if(p==null){lines.Add((Lang.T(256)));continue;}
+    if(p==null){passed=false;lines.Add((Lang.T(256)));continue;}
     p.Listen();for(int i=0;i<40&&p.jack<0;i++)System.Threading.Thread.Sleep(15);
+    passed&=p.jack>=0;
     lines.Add((Lang.T(257)+" ")+p.jack);
-    for(int j=0;j<2;j++)using(Endpoint e=new Endpoint(ids[j],j))lines.Add((j==0?(Lang.T(258)+" "):(Lang.T(259)+" "))+(ids[j]==null?(Lang.T(260)):e.info+(j==0&&e.Ready?" "+e.Right()+" "+e.FormatInfo():"")));
+    for(int j=0;j<2;j++)using(Endpoint e=new Endpoint(ids[j],j)){passed&=e.Ready;lines.Add((j==0?(Lang.T(258)+" "):(Lang.T(259)+" "))+(ids[j]==null?(Lang.T(260)):e.info+(j==0&&e.Ready?" "+e.Right()+" "+e.FormatInfo():"")));}
    }
   }
-  File.WriteAllLines(Path.Combine(Application.StartupPath,"audio-check.txt"),lines);return 0;
+  File.WriteAllLines(Path.Combine(Application.StartupPath,"audio-check.txt"),lines);return lines.Count==0?3:passed?0:1;
  }
 }
 

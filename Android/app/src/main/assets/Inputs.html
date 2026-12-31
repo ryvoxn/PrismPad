@@ -15,7 +15,19 @@ onkeydown=onkeyup=e=>{if(!e.repeat)press(names[e.key]||(e.key.length===1?e.key.t
 function mouse(x,y,b,w){dx+=x;dy+=y;mb=b;if(w){wheel=Math.sign(w);end=performance.now()+160}if(Math.abs(x)+Math.abs(y)>2||w||b)key();dirty=true}
 onmousemove=onmousedown=onmouseup=e=>mouse(e.movementX||0,e.movementY||0,e.buttons,0)
 onwheel=e=>mouse(0,0,e.buttons||0,e.deltaY)
-onblur=()=>{keys.clear();mb=wheel=dx=dy=0;nativePad=null;dirty=true}
+let owner=null
+function resetInputs(){
+ keys.clear();mb=wheel=dx=dy=end=0;nativePad=owner=null
+ pad=connected=false;prev=[];stick=[];dirty=true
+ g.clearRect(0,0,456,215)
+}
+function receivePad(id,state){
+ if(document.hidden||!document.hasFocus())return
+ if(owner!==id){resetInputs();owner=id}
+ nativePad=state;dirty=true
+}
+onblur=resetInputs
+document.addEventListener('visibilitychange',resetInputs)
 function box(x,y,w,h,t,a,r=0){g.beginPath();if(r)g.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,7);else g.rect(x,y,w,h);g.strokeStyle='white';g.fillStyle=cyan;if(a)g.fill();else g.stroke();g.fillStyle=a?'black':'white';g.font='bold '+(w<20?12:t.length===1||w>=60?18:13)+'px system-ui';g.fillText(t,x+w/2,y+h/2,w-4)}
 function dot(x,y,a,b,r,color){let k=Math.max(1,Math.hypot(a,b));g.fillStyle=color;g.beginPath();g.arc(x+a*r/k,y+b*r/k,r===32?6:10,0,7);g.fill()}
 function keyboard(){
@@ -37,7 +49,8 @@ function controller(b,s,ps){
  box(56+x,y,35,35,'↑→↓←'[i],b[[12,15,13,14][i]]);box(366+x,y,35,35,(ps?'△○×□':'YBAX')[i],b[[3,1,0,2][i]],1)}
 }
 function frame(now){
- let p=nativePad||Array.from((navigator.getGamepads&&navigator.getGamepads())||[]).find(Boolean)
+ // The activity owns controller lifecycle. Browser polling can resurrect a removed pad.
+ let p=nativePad
  let b=p?Array.from(p.buttons,t=>typeof t==='number'?t:t.value):[],s=p?Array.from(p.axes,v=>Math.abs(v)<.18?0:v):[]
  if(!p&&connected){pad=false;dirty=true}
  connected=!!p

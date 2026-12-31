@@ -55,7 +55,7 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
    for(int i=0;i<5;i++)e.putInt("v"+i,bars[i].getProgress());e.putInt("effect",effect.getSelectedItemPosition()).apply();
    status.setText(active?"Saved • Live output":"Saved • Preview only");
   });
-  label("Android preview 1.1  |  NEW - Foreground input tester. Opening it stops live RGB.  •  RGB requires Android 12+ and an exposed RGB light. No audio routing, adaptive triggers or input remapping. Hardware support untested.",14);
+  label("Android preview 1.2  |  Foreground tester clears inputs on device and focus changes. Opening it stops live RGB.  •  RGB requires Android 12+ and an exposed RGB light. No audio routing, adaptive triggers or input remapping. Hardware support untested.",14);
   setContentView(scroll);
  }
  boolean pad(InputDevice d){return d!=null&&!d.isVirtual()&&(d.supportsSource(InputDevice.SOURCE_GAMEPAD)||d.supportsSource(InputDevice.SOURCE_JOYSTICK));}
@@ -85,12 +85,13 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
  static class Output implements AutoCloseable {
   final LightsManager.LightsSession channel;final Light led;
   Output(InputDevice d){
+   if(Build.VERSION.SDK_INT<31)throw new UnsupportedOperationException();
    LightsManager m=d.getLightsManager();Light candidate=null;
    for(Light light:m.getLights())if(light.hasRgbControl()){candidate=light;break;}
    if(candidate==null)throw new IllegalStateException();led=candidate;channel=m.openSession();
   }
-  void show(int rgb){channel.requestLights(new LightsRequest.Builder().addLight(led,new LightState.Builder().setColor(rgb).build()).build());}
-  public void close(){channel.close();}
+  void show(int rgb){if(Build.VERSION.SDK_INT<31)return;channel.requestLights(new LightsRequest.Builder().addLight(led,new LightState.Builder().setColor(rgb).build()).build());}
+  public void close(){if(Build.VERSION.SDK_INT>=31)channel.close();}
  }
  void stop(String message){active=false;if(session!=null)try{session.close();}catch(Exception ignored){}session=null;status.setText(message);}
  final Runnable frame=new Runnable(){public void run(){
